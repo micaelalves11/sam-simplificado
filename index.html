@@ -307,7 +307,7 @@
   function apagar(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
 
   // Endereço do web app do Apps Script (termina em /exec). Só é usado quando a tela roda fora do Apps Script (GitHub Pages).
-  var SAM_API = 'COLE_AQUI_A_URL_DO_WEB_APP';
+  var SAM_API = 'https://script.google.com/macros/s/AKfycbwAbQ014NwdHYG7fWiy3IK78eiUsrJGc5QcroxiGgUgQ4TbExTkb39C3GFuk7KInzIK/exec';
   function noAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
   function enviarRemoto(nome, args) {
     if (!SAM_API || /^COLE_AQUI/.test(SAM_API)) return Promise.reject(new Error('Endereço do servidor não configurado (SAM_API no index.html).'));
