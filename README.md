@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="assets/SAM-logo-claro.svg#gh-light-mode-only" alt="SAM Simplificado" width="180">
-  <img src="assets/SAM-logo-escuro.svg#gh-dark-mode-only" alt="SAM Simplificado" width="180">
+  <img src="assets/logo-sams-claro.png#gh-light-mode-only" alt="SAM Simplificado" width="320">
+  <img src="assets/logo-sams-escuro.png#gh-dark-mode-only" alt="SAM Simplificado" width="320">
 </p>
 
 # SAM Simplificado
@@ -20,6 +20,7 @@ Aplicativo para instrutores lançarem as lições das aulas de música (Método,
 
 ```
 index.html            tela do aplicativo (GitHub Pages)
+config.js             endereço do servidor (único arquivo a editar)
 manifest.webmanifest  dados para instalar como app
 sw.js                 service worker (instalação e abertura rápida)
 assets/               logo (SVG e PNG, claro e escuro), favicon e ícones
@@ -43,7 +44,7 @@ docs/                 como montar a planilha
 6. A cada mudança no código do Apps Script, publique uma **nova versão** da implantação.
 
 **2. Tela (GitHub Pages)**
-1. No `index.html` da raiz, troque `COLE_AQUI_A_URL_DO_WEB_APP` pelo endereço `/exec` copiado acima.
+1. No `config.js` da raiz, troque `COLE_AQUI_A_URL_DO_WEB_APP` pelo endereço `/exec` copiado acima.
 2. No repositório, vá em **Settings > Pages**, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)` e salve.
 3. Abra `https://SEU-USUARIO.github.io/sam-simplificado/` e, no celular, use **Instalar app** (Android/Chrome) ou **Compartilhar > Adicionar à Tela de Início** (iPhone/Safari).
 
