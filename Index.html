@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAM Simplificado</title>
+<!-- Versão instalável (GitHub Pages). Dentro do Apps Script estas linhas são ignoradas. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#033D60">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SAM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try { var t0 = localStorage.getItem('tema'); if (t0 === 'claro' || t0 === 'escuro') document.documentElement.setAttribute('data-tema', t0); } catch (e) {}</script>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --txt: #1d2330; --muted: #667085; --line: #dfe3ea;
+    --brand: #1f4fd8; --brand-txt: #ffffff; --brand-soft: #e8eefc;
+    --ok: #1a7f4b; --ok-soft: #e3f4ea; --warn: #b54708; --warn-soft: #fdf0e1;
+    --roxo: #6d3fc0; --roxo-soft: #f0e9fb; --verde-linha: #b7e0c8; --azul-linha: #c9d8fa;
+    --err: #b42318; --err-soft: #fde8e6; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  :root { color-scheme: light; }
+  /* Sem escolha manual, segue o tema do aparelho. A escolha manual (botão) vale por cima. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema]) {
+      --bg: #12151c; --card: #1b2029; --txt: #e8ebf2; --muted: #9aa3b5; --line: #2e3645;
+      --brand: #6c8dff; --brand-txt: #0e1530; --brand-soft: #232c4a;
+      --ok: #55c78b; --ok-soft: #173326; --warn: #f2a65a; --warn-soft: #382816;
+      --roxo: #b79cff; --roxo-soft: #2a2340; --verde-linha: #2d5a43; --azul-linha: #34416a;
+      --err: #ff8e83; --err-soft: #3d1f1c; --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-tema="escuro"] {
+      --bg: #12151c; --card: #1b2029; --txt: #e8ebf2; --muted: #9aa3b5; --line: #2e3645;
+      --brand: #6c8dff; --brand-txt: #0e1530; --brand-soft: #232c4a;
+      --ok: #55c78b; --ok-soft: #173326; --warn: #f2a65a; --warn-soft: #382816;
+      --roxo: #b79cff; --roxo-soft: #2a2340; --verde-linha: #2d5a43; --azul-linha: #34416a;
+      --err: #ff8e83; --err-soft: #3d1f1c; --shadow: none; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  /* logo: a versão clara no tema claro e a escura no tema escuro */
+  :root { --logo-c: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNBTSBTaW1wbGlmaWNhZG8iPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAzM0Q2MCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBOTFDQyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjIyIiB5PSIyMiIgd2lkdGg9IjQ2OCIgaGVpZ2h0PSI0NjgiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDMzRDYwIiBzdHJva2Utd2lkdGg9IjEwIi8+CjxwYXRoIGQ9Ik01OC44ODggMjI5LjM2SDkyLjM3NlE5My4xMTIgMjM2LjUzNiA5Ny4zNDQgMjQwLjMwOFExMDEuNTc2IDI0NC4wOCAxMDguMzgzOTk5OTk5OTk5OTkgMjQ0LjA4UTExNS4zNzU5OTk5OTk5OTk5OSAyNDQuMDggMTE5LjQyMzk5OTk5OTk5OTk5IDI0MC44NlExMjMuNDcyIDIzNy42NCAxMjMuNDcyIDIzMS45MzZRMTIzLjQ3MiAyMjcuMTUyIDEyMC4yNTIgMjI0LjAyNFExMTcuMDMyIDIyMC44OTYwMDAwMDAwMDAwMiAxMTIuMzQgMjE4Ljg3MlExMDcuNjQ4IDIxNi44NDggOTkuMCAyMTQuMjcyUTg2LjQ4OCAyMTAuNDA4MDAwMDAwMDAwMDIgNzguNTc2IDIwNi41NDRRNzAuNjY0IDIwMi42OCA2NC45NjAwMDAwMDAwMDAwMSAxOTUuMTM2UTU5LjI1NiAxODcuNTkxOTk5OTk5OTk5OTggNTkuMjU2IDE3NS40NDhRNTkuMjU2IDE1Ny40MTYgNzIuMzIgMTQ3LjIwNFE4NS4zODM5OTk5OTk5OTk5OSAxMzYuOTkyIDEwNi4zNTk5OTk5OTk5OTk5OSAxMzYuOTkyUTEyNy43MDQgMTM2Ljk5MiAxNDAuNzY4IDE0Ny4yMDRRMTUzLjgzMiAxNTcuNDE2IDE1NC43NTIgMTc1LjYzMkgxMjAuNzExOTk5OTk5OTk5OTlRMTIwLjM0NCAxNjkuMzc2IDExNi4xMTIgMTY1Ljc4OFExMTEuODggMTYyLjIgMTA1LjI1NiAxNjIuMlE5OS41NTE5OTk5OTk5OTk5OSAxNjIuMiA5Ni4wNTYgMTY1LjIzNlE5Mi41NiAxNjguMjcyIDkyLjU2IDE3My45NzZROTIuNTYgMTgwLjIzMiA5OC40NDgwMDAwMDAwMDAwMSAxODMuNzI4UTEwNC4zMzYgMTg3LjIyNCAxMTYuODQ4IDE5MS4yNzJRMTI5LjM2IDE5NS41MDQwMDAwMDAwMDAwMiAxMzcuMTggMTk5LjM2OFExNDUuMCAyMDMuMjMyIDE1MC43MDQgMjEwLjU5MTk5OTk5OTk5OTk4UTE1Ni40MDgwMDAwMDAwMDAwMiAyMTcuOTUyIDE1Ni40MDgwMDAwMDAwMDAwMiAyMjkuNTQ0UTE1Ni40MDgwMDAwMDAwMDAwMiAyNDAuNTg0IDE1MC43OTYgMjQ5LjZRMTQ1LjE4NCAyNTguNjE2IDEzNC41MTIgMjYzLjk1MlExMjMuODM5OTk5OTk5OTk5OTkgMjY5LjI4OCAxMDkuMzA0IDI2OS4yODhROTUuMTM2IDI2OS4yODggODMuOTExOTk5OTk5OTk5OTkgMjY0LjY4OFE3Mi42ODc5OTk5OTk5OTk5OSAyNjAuMDg4IDY1Ljk3MiAyNTEuMDcyUTU5LjI1NiAyNDIuMDU2IDU4Ljg4OCAyMjkuMzZaTTI1Mi4xMzYgMjQ1LjE4NEgyMDMuOTI4TDE5Ni4yIDI2OC4wSDE2My4yNjM5OTk5OTk5OTk5OEwyMTAuMCAxMzguODMySDI0Ni40MzJMMjkzLjE2OCAyNjguMEgyNTkuODY0Wk0yNDQuMDQgMjIwLjg5NjAwMDAwMDAwMDAyIDIyOC4wMzE5OTk5OTk5OTk5OCAxNzMuNjA4IDIxMi4yMDggMjIwLjg5NjAwMDAwMDAwMDAyWk00NDkuNjE2IDEzOC44MzJWMjY4LjBINDE4LjE1MlYxOTAuNTM2TDM4OS4yNjQgMjY4LjBIMzYzLjg3MkwzMzQuOCAxOTAuMzUyVjI2OC4wSDMwMy4zMzZWMTM4LjgzMkgzNDAuNTA0TDM3Ni43NTIgMjI4LjI1Nkw0MTIuNjMyIDEzOC44MzJaIiBmaWxsPSJ1cmwoI2cpIi8+CjxnIHN0cm9rZT0iI0Q0RDlFMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSI4NCIgeTE9IjMxOCIgeDI9IjQyOCIgeTI9IjMxOCIvPjxsaW5lIHgxPSI4NCIgeTE9IjMzMSIgeDI9IjQyOCIgeTI9IjMzMSIvPjxsaW5lIHgxPSI4NCIgeTE9IjM0NCIgeDI9IjQyOCIgeTI9IjM0NCIvPjxsaW5lIHgxPSI4NCIgeTE9IjM1NyIgeDI9IjQyOCIgeTI9IjM1NyIvPjxsaW5lIHgxPSI4NCIgeTE9IjM3MCIgeDI9IjQyOCIgeTI9IjM3MCIvPjwvZz4KPHBhdGggZD0iTTEwOS42NTQ1IDQzMi40MzJIMTEzLjE5MjVRMTEzLjMwODUgNDMzLjczNyAxMTQuMjIyIDQzNC41NzhRMTE1LjEzNTUgNDM1LjQxOSAxMTYuNzg4NSA0MzUuNDE5UTExOC40OTk1IDQzNS40MTkgMTE5LjQ1NjUgNDM0LjU5MjVRMTIwLjQxMzUgNDMzLjc2NiAxMjAuNDEzNSA0MzIuNDYxUTEyMC40MTM1IDQzMS40NDYgMTE5LjgxODk5OTk5OTk5OTk5IDQzMC44MDhRMTE5LjIyNDQ5OTk5OTk5OTk5IDQzMC4xNyAxMTguMzQgNDI5LjgyMlExMTcuNDU1NSA0MjkuNDc0IDExNS44ODk1IDQyOS4wNjhRMTEzLjkxNzQ5OTk5OTk5OTk5IDQyOC41NDYgMTEyLjY4NSA0MjguMDA5NVExMTEuNDUyNSA0MjcuNDczIDExMC41ODI1IDQyNi4zNDJRMTA5LjcxMjQ5OTk5OTk5OTk5IDQyNS4yMTEgMTA5LjcxMjQ5OTk5OTk5OTk5IDQyMy4zMjZRMTA5LjcxMjQ5OTk5OTk5OTk5IDQyMS41ODYgMTEwLjU4MjUgNDIwLjI4MVExMTEuNDUyNSA0MTguOTc2IDExMy4wMTg0OTk5OTk5OTk5OSA0MTguMjhRMTE0LjU4NDQ5OTk5OTk5OTk5IDQxNy41ODQgMTE2LjY0MzUgNDE3LjU4NFExMTkuNTcyNDk5OTk5OTk5OTkgNDE3LjU4NCAxMjEuNDQzIDQxOS4wNDg1UTEyMy4zMTM1IDQyMC41MTMgMTIzLjUxNjUgNDIzLjA2NUgxMTkuODYyNVExMTkuNzc1NSA0MjEuOTYzIDExOC44MTg1IDQyMS4xOFExMTcuODYxNDk5OTk5OTk5OTkgNDIwLjM5NyAxMTYuMjk1NSA0MjAuMzk3UTExNC44NzQ1IDQyMC4zOTcgMTEzLjk3NTUgNDIxLjEyMTk5OTk5OTk5OTk2UTExMy4wNzY1IDQyMS44NDcgMTEzLjA3NjUgNDIzLjIxUTExMy4wNzY1IDQyNC4xMzggMTEzLjY0MiA0MjQuNzMyNDk5OTk5OTk5OTZRMTE0LjIwNzUgNDI1LjMyNyAxMTUuMDc3NDk5OTk5OTk5OTkgNDI1LjY3NVExMTUuOTQ3NDk5OTk5OTk5OTkgNDI2LjAyMyAxMTcuNDU1NSA0MjYuNDI5UTExOS40NTY0OTk5OTk5OTk5OSA0MjYuOTggMTIwLjcxNzk5OTk5OTk5OTk5IDQyNy41MzFRMTIxLjk3OTUgNDI4LjA4MiAxMjIuODY0IDQyOS4yMjc0OTk5OTk5OTk5NlExMjMuNzQ4NDk5OTk5OTk5OTkgNDMwLjM3MyAxMjMuNzQ4NDk5OTk5OTk5OTkgNDMyLjI4N1ExMjMuNzQ4NDk5OTk5OTk5OTkgNDMzLjgyNCAxMjIuOTIyIDQzNS4xODdRMTIyLjA5NTUgNDM2LjU1IDEyMC41MTUgNDM3LjM3NjQ5OTk5OTk5OTk2UTExOC45MzQ1IDQzOC4yMDMgMTE2Ljc4ODUgNDM4LjIwM1ExMTQuNzU4NSA0MzguMjAzIDExMy4xMzQ1IDQzNy40OTI0OTk5OTk5OTk5NVExMTEuNTEwNSA0MzYuNzgyIDExMC41ODI1IDQzNS40NzdRMTA5LjY1NDUgNDM0LjE3MiAxMDkuNjU0NSA0MzIuNDMyWk0xMzkuOTY5NDk5OTk5OTk5OTggNDE3Ljg0NVY0MzguMEgxMzYuNjYzNVY0MTcuODQ1Wk0xNzQuNTQ3NDk5OTk5OTk5OTkgNDE3Ljg0NVY0MzguMEgxNzEuMjQxNVY0MjQuMTk2TDE2NS4wOTM1IDQzOC4wSDE2Mi44MDI1TDE1Ni42MjU1IDQyNC4xOTZWNDM4LjBIMTUzLjMxOTVWNDE3Ljg0NUgxNTYuODg2NDk5OTk5OTk5OThMMTYzLjk2MjUgNDMzLjY1TDE3MS4wMDk1IDQxNy44NDVaTTE5NC44NTc1IDQyOS44MjJIMTkxLjIwMzVWNDM4LjBIMTg3Ljg5NzVWNDE3Ljg0NUgxOTQuODU3NVExOTcuMTc3NSA0MTcuODQ1IDE5OC43ODcgNDE4LjY0MjUwMDAwMDAwMDA0UTIwMC4zOTY1IDQxOS40NCAyMDEuMTk0MDAwMDAwMDAwMDIgNDIwLjgwM1EyMDEuOTkxNSA0MjIuMTY2IDIwMS45OTE1IDQyMy44NDhRMjAxLjk5MTUgNDI1LjM4NSAyMDEuMjY2NSA0MjYuNzQ4UTIwMC41NDE0OTk5OTk5OTk5OCA0MjguMTExIDE5OC45NDY1IDQyOC45NjY1UTE5Ny4zNTE1IDQyOS44MjIgMTk0Ljg1NzUgNDI5LjgyMlpNMTk4LjU5ODUgNDIzLjg0OFExOTguNTk4NSA0MjAuNTQyIDE5NC44NTc1IDQyMC41NDJIMTkxLjIwMzVWNDI3LjEyNUgxOTQuODU3NVExOTYuNzQyNSA0MjcuMTI1IDE5Ny42NzA1IDQyNi4yNjk1UTE5OC41OTg1IDQyNS40MTQgMTk4LjU5ODUgNDIzLjg0OFpNMjE3LjQ1ODUgNDM1LjMzMkgyMjQuMjczNDk5OTk5OTk5OThWNDM4LjBIMjE0LjE1MjVWNDE3Ljg0NUgyMTcuNDU4NVpNMjM5LjMzNDUgNDE3Ljg0NVY0MzguMEgyMzYuMDI4NVY0MTcuODQ1Wk0yNjQuNTQ1NSA0MTcuODQ1VjQyMC41NDJIMjU1Ljk5MDVWNDI2LjQ4N0gyNjIuNjYwNVY0MjkuMTg0SDI1NS45OTA1VjQzOC4wSDI1Mi42ODQ1VjQxNy44NDVaTTI3OS45MjU1IDQxNy44NDVWNDM4LjBIMjc2LjYxOTVWNDE3Ljg0NVpNMzAyLjQ2ODUgNDE3LjU4NFEzMDUuNjg3NSA0MTcuNTg0IDMwOC4xOTYgNDE5LjE2NDVRMzEwLjcwNDUgNDIwLjc0NSAzMTEuODM1NSA0MjMuNjQ1SDMwNy44NjI1UTMwNy4wNzk1IDQyMi4wNSAzMDUuNjg3NSA0MjEuMjY3UTMwNC4yOTU1IDQyMC40ODQgMzAyLjQ2ODUgNDIwLjQ4NFEzMDAuNDY3NTAwMDAwMDAwMDMgNDIwLjQ4NCAyOTguOTAxNTAwMDAwMDAwMDYgNDIxLjM4M1EyOTcuMzM1NSA0MjIuMjgyIDI5Ni40NTEgNDIzLjk2NFEyOTUuNTY2NSA0MjUuNjQ2IDI5NS41NjY1IDQyNy44NzlRMjk1LjU2NjUgNDMwLjExMiAyOTYuNDUxIDQzMS43OTRRMjk3LjMzNTUgNDMzLjQ3NiAyOTguOTAxNTAwMDAwMDAwMDYgNDM0LjM4OTVRMzAwLjQ2NzUwMDAwMDAwMDAzIDQzNS4zMDMgMzAyLjQ2ODUgNDM1LjMwM1EzMDQuMjk1NSA0MzUuMzAzIDMwNS42ODc1IDQzNC41MlEzMDcuMDc5NSA0MzMuNzM3IDMwNy44NjI1IDQzMi4xNDJIMzExLjgzNTVRMzEwLjcwNDUgNDM1LjA0MiAzMDguMTk2IDQzNi42MDc5OTk5OTk5OTk5NVEzMDUuNjg3NSA0MzguMTc0IDMwMi40Njg1IDQzOC4xNzRRMjk5LjYyNjUgNDM4LjE3NCAyOTcuMjc3NTAwMDAwMDAwMDMgNDM2Ljg1NDUwMDAwMDAwMDAzUTI5NC45Mjg1IDQzNS41MzUgMjkzLjU1MSA0MzMuMTg2MDAwMDAwMDAwMDRRMjkyLjE3MzUgNDMwLjgzNyAyOTIuMTczNSA0MjcuODc5UTI5Mi4xNzM1IDQyNC45MjEgMjkzLjU1MSA0MjIuNTcyUTI5NC45Mjg1IDQyMC4yMjMgMjk3LjI5MjAwMDAwMDAwMDAzIDQxOC45MDM1UTI5OS42NTU1IDQxNy41ODQgMzAyLjQ2ODUgNDE3LjU4NFpNMzM2Ljg0MzUwMDAwMDAwMDA2IDQzMy44ODJIMzI4LjQwNDUwMDAwMDAwMDA0TDMyNi45NTQ1MDAwMDAwMDAwNSA0MzguMEgzMjMuNTAzNTAwMDAwMDAwMDNMMzMwLjcyNDUwMDAwMDAwMDAzIDQxNy44MTZIMzM0LjU1MjUwMDAwMDAwMDA3TDM0MS43NzM1IDQzOC4wSDMzOC4yOTM1MDAwMDAwMDAwNVpNMzM1LjkxNTUwMDAwMDAwMDA3IDQzMS4xODUgMzMyLjYzODUgNDIxLjgxOCAzMjkuMzMyNTAwMDAwMDAwMDQgNDMxLjE4NVpNMzcxLjE4OTUwMDAwMDAwMDA3IDQyNy45OTVRMzcxLjE4OTUwMDAwMDAwMDA3IDQzMS4wNjkgMzY5Ljg3MDAwMDAwMDAwMDA2IDQzMy4zMzFRMzY4LjU1MDUwMDAwMDAwMDA2IDQzNS41OTMgMzY2LjEyOSA0MzYuNzk2NTAwMDAwMDAwMDRRMzYzLjcwNzUwMDAwMDAwMDA0IDQzOC4wIDM2MC40ODg1MDAwMDAwMDAwNCA0MzguMEgzNTMuOTA1NTAwMDAwMDAwMVY0MTcuODQ1SDM2MC40ODg1MDAwMDAwMDAwNFEzNjMuNzA3NTAwMDAwMDAwMDQgNDE3Ljg0NSAzNjYuMTI5IDQxOS4wNzc1UTM2OC41NTA1MDAwMDAwMDAwNiA0MjAuMzEgMzY5Ljg3MDAwMDAwMDAwMDA2IDQyMi42MTU1UTM3MS4xODk1MDAwMDAwMDAwNyA0MjQuOTIxIDM3MS4xODk1MDAwMDAwMDAwNyA0MjcuOTk1Wk0zNjcuNzk2NTAwMDAwMDAwMDQgNDI3Ljk5NVEzNjcuNzk2NTAwMDAwMDAwMDQgNDI0LjQ4NiAzNjUuOTExNTAwMDAwMDAwMDUgNDIyLjUxNFEzNjQuMDI2NTAwMDAwMDAwMDYgNDIwLjU0MiAzNjAuNDg4NTAwMDAwMDAwMDQgNDIwLjU0MkgzNTcuMjExNTAwMDAwMDAwMDZWNDM1LjMwM0gzNjAuNDg4NTAwMDAwMDAwMDRRMzY0LjAyNjUwMDAwMDAwMDA2IDQzNS4zMDMgMzY1LjkxMTUwMDAwMDAwMDA1IDQzMy4zODlRMzY3Ljc5NjUwMDAwMDAwMDA0IDQzMS40NzUgMzY3Ljc5NjUwMDAwMDAwMDA0IDQyNy45OTVaTTM4Mi4zNjQ1IDQyNy44NzlRMzgyLjM2NDUgNDI0LjkyMSAzODMuNzQyIDQyMi41NzJRMzg1LjExOTUgNDIwLjIyMyAzODcuNDgzMDAwMDAwMDAwMDYgNDE4LjkwMzVRMzg5Ljg0NjUwMDAwMDAwMDA1IDQxNy41ODQgMzkyLjY1OTUwMDAwMDAwMDA0IDQxNy41ODRRMzk1LjUwMTUgNDE3LjU4NCAzOTcuODY1IDQxOC45MDM1UTQwMC4yMjg1MDAwMDAwMDAwNSA0MjAuMjIzIDQwMS41OTE1MDAwMDAwMDAwNSA0MjIuNTcyUTQwMi45NTQ1MDAwMDAwMDAwNSA0MjQuOTIxIDQwMi45NTQ1MDAwMDAwMDAwNSA0MjcuODc5UTQwMi45NTQ1MDAwMDAwMDAwNSA0MzAuODM3IDQwMS41OTE1MDAwMDAwMDAwNSA0MzMuMjAwNTAwMDAwMDAwMDNRNDAwLjIyODUwMDAwMDAwMDA1IDQzNS41NjQgMzk3Ljg2NSA0MzYuODgzNVEzOTUuNTAxNSA0MzguMjAzIDM5Mi42NTk1MDAwMDAwMDAwNCA0MzguMjAzUTM4OS44NDY1MDAwMDAwMDAwNSA0MzguMjAzIDM4Ny40ODMwMDAwMDAwMDAwNiA0MzYuODgzNVEzODUuMTE5NSA0MzUuNTY0IDM4My43NDIgNDMzLjIwMDUwMDAwMDAwMDAzUTM4Mi4zNjQ1IDQzMC44MzcgMzgyLjM2NDUgNDI3Ljg3OVpNMzk5LjU2MTUgNDI3Ljg3OVEzOTkuNTYxNSA0MjUuNjQ2IDM5OC42NzcgNDIzLjk2NFEzOTcuNzkyNSA0MjIuMjgyIDM5Ni4yMjY1MDAwMDAwMDAwNCA0MjEuMzgzUTM5NC42NjA1MDAwMDAwMDAwNyA0MjAuNDg0IDM5Mi42NTk1MDAwMDAwMDAwNCA0MjAuNDg0UTM5MC42NTg1MDAwMDAwMDAwNiA0MjAuNDg0IDM4OS4wOTI1MDAwMDAwMDAxIDQyMS4zODNRMzg3LjUyNjUwMDAwMDAwMDA2IDQyMi4yODIgMzg2LjY0MjAwMDAwMDAwMDA1IDQyMy45NjRRMzg1Ljc1NzUwMDAwMDAwMDA1IDQyNS42NDYgMzg1Ljc1NzUwMDAwMDAwMDA1IDQyNy44NzlRMzg1Ljc1NzUwMDAwMDAwMDA1IDQzMC4xMTIgMzg2LjY0MjAwMDAwMDAwMDA1IDQzMS44MDg1UTM4Ny41MjY1MDAwMDAwMDAwNiA0MzMuNTA1IDM4OS4wOTI1MDAwMDAwMDAxIDQzNC40MTg1UTM5MC42NTg1MDAwMDAwMDAwNiA0MzUuMzMyIDM5Mi42NTk1MDAwMDAwMDAwNCA0MzUuMzMyUTM5NC42NjA1MDAwMDAwMDAwNyA0MzUuMzMyIDM5Ni4yMjY1MDAwMDAwMDAwNCA0MzQuNDE4NVEzOTcuNzkyNSA0MzMuNTA1IDM5OC42NzcgNDMxLjgwODVRMzk5LjU2MTUgNDMwLjExMiAzOTkuNTYxNSA0MjcuODc5WiIgZmlsbD0iIzBBOTFDQyIvPjwvc3ZnPg=="); --logo-e: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNBTSBTaW1wbGlmaWNhZG8iPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAzM0Q2MCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBOTFDQyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzAzM0Q2MCIvPjxyZWN0IHg9IjIyIiB5PSIyMiIgd2lkdGg9IjQ2OCIgaGVpZ2h0PSI0NjgiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMEE5MUNDIiBzdHJva2Utd2lkdGg9IjEwIi8+CjxwYXRoIGQ9Ik01OC44ODggMjI5LjM2SDkyLjM3NlE5My4xMTIgMjM2LjUzNiA5Ny4zNDQgMjQwLjMwOFExMDEuNTc2IDI0NC4wOCAxMDguMzgzOTk5OTk5OTk5OTkgMjQ0LjA4UTExNS4zNzU5OTk5OTk5OTk5OSAyNDQuMDggMTE5LjQyMzk5OTk5OTk5OTk5IDI0MC44NlExMjMuNDcyIDIzNy42NCAxMjMuNDcyIDIzMS45MzZRMTIzLjQ3MiAyMjcuMTUyIDEyMC4yNTIgMjI0LjAyNFExMTcuMDMyIDIyMC44OTYwMDAwMDAwMDAwMiAxMTIuMzQgMjE4Ljg3MlExMDcuNjQ4IDIxNi44NDggOTkuMCAyMTQuMjcyUTg2LjQ4OCAyMTAuNDA4MDAwMDAwMDAwMDIgNzguNTc2IDIwNi41NDRRNzAuNjY0IDIwMi42OCA2NC45NjAwMDAwMDAwMDAwMSAxOTUuMTM2UTU5LjI1NiAxODcuNTkxOTk5OTk5OTk5OTggNTkuMjU2IDE3NS40NDhRNTkuMjU2IDE1Ny40MTYgNzIuMzIgMTQ3LjIwNFE4NS4zODM5OTk5OTk5OTk5OSAxMzYuOTkyIDEwNi4zNTk5OTk5OTk5OTk5OSAxMzYuOTkyUTEyNy43MDQgMTM2Ljk5MiAxNDAuNzY4IDE0Ny4yMDRRMTUzLjgzMiAxNTcuNDE2IDE1NC43NTIgMTc1LjYzMkgxMjAuNzExOTk5OTk5OTk5OTlRMTIwLjM0NCAxNjkuMzc2IDExNi4xMTIgMTY1Ljc4OFExMTEuODggMTYyLjIgMTA1LjI1NiAxNjIuMlE5OS41NTE5OTk5OTk5OTk5OSAxNjIuMiA5Ni4wNTYgMTY1LjIzNlE5Mi41NiAxNjguMjcyIDkyLjU2IDE3My45NzZROTIuNTYgMTgwLjIzMiA5OC40NDgwMDAwMDAwMDAwMSAxODMuNzI4UTEwNC4zMzYgMTg3LjIyNCAxMTYuODQ4IDE5MS4yNzJRMTI5LjM2IDE5NS41MDQwMDAwMDAwMDAwMiAxMzcuMTggMTk5LjM2OFExNDUuMCAyMDMuMjMyIDE1MC43MDQgMjEwLjU5MTk5OTk5OTk5OTk4UTE1Ni40MDgwMDAwMDAwMDAwMiAyMTcuOTUyIDE1Ni40MDgwMDAwMDAwMDAwMiAyMjkuNTQ0UTE1Ni40MDgwMDAwMDAwMDAwMiAyNDAuNTg0IDE1MC43OTYgMjQ5LjZRMTQ1LjE4NCAyNTguNjE2IDEzNC41MTIgMjYzLjk1MlExMjMuODM5OTk5OTk5OTk5OTkgMjY5LjI4OCAxMDkuMzA0IDI2OS4yODhROTUuMTM2IDI2OS4yODggODMuOTExOTk5OTk5OTk5OTkgMjY0LjY4OFE3Mi42ODc5OTk5OTk5OTk5OSAyNjAuMDg4IDY1Ljk3MiAyNTEuMDcyUTU5LjI1NiAyNDIuMDU2IDU4Ljg4OCAyMjkuMzZaTTI1Mi4xMzYgMjQ1LjE4NEgyMDMuOTI4TDE5Ni4yIDI2OC4wSDE2My4yNjM5OTk5OTk5OTk5OEwyMTAuMCAxMzguODMySDI0Ni40MzJMMjkzLjE2OCAyNjguMEgyNTkuODY0Wk0yNDQuMDQgMjIwLjg5NjAwMDAwMDAwMDAyIDIyOC4wMzE5OTk5OTk5OTk5OCAxNzMuNjA4IDIxMi4yMDggMjIwLjg5NjAwMDAwMDAwMDAyWk00NDkuNjE2IDEzOC44MzJWMjY4LjBINDE4LjE1MlYxOTAuNTM2TDM4OS4yNjQgMjY4LjBIMzYzLjg3MkwzMzQuOCAxOTAuMzUyVjI2OC4wSDMwMy4zMzZWMTM4LjgzMkgzNDAuNTA0TDM3Ni43NTIgMjI4LjI1Nkw0MTIuNjMyIDEzOC44MzJaIiBmaWxsPSIjRkZGRkZGIi8+CjxnIHN0cm9rZT0iIzBBOTFDQyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSI4NCIgeTE9IjMxOCIgeDI9IjQyOCIgeTI9IjMxOCIvPjxsaW5lIHgxPSI4NCIgeTE9IjMzMSIgeDI9IjQyOCIgeTI9IjMzMSIvPjxsaW5lIHgxPSI4NCIgeTE9IjM0NCIgeDI9IjQyOCIgeTI9IjM0NCIvPjxsaW5lIHgxPSI4NCIgeTE9IjM1NyIgeDI9IjQyOCIgeTI9IjM1NyIvPjxsaW5lIHgxPSI4NCIgeTE9IjM3MCIgeDI9IjQyOCIgeTI9IjM3MCIvPjwvZz4KPHBhdGggZD0iTTEwOS42NTQ1IDQzMi40MzJIMTEzLjE5MjVRMTEzLjMwODUgNDMzLjczNyAxMTQuMjIyIDQzNC41NzhRMTE1LjEzNTUgNDM1LjQxOSAxMTYuNzg4NSA0MzUuNDE5UTExOC40OTk1IDQzNS40MTkgMTE5LjQ1NjUgNDM0LjU5MjVRMTIwLjQxMzUgNDMzLjc2NiAxMjAuNDEzNSA0MzIuNDYxUTEyMC40MTM1IDQzMS40NDYgMTE5LjgxODk5OTk5OTk5OTk5IDQzMC44MDhRMTE5LjIyNDQ5OTk5OTk5OTk5IDQzMC4xNyAxMTguMzQgNDI5LjgyMlExMTcuNDU1NSA0MjkuNDc0IDExNS44ODk1IDQyOS4wNjhRMTEzLjkxNzQ5OTk5OTk5OTk5IDQyOC41NDYgMTEyLjY4NSA0MjguMDA5NVExMTEuNDUyNSA0MjcuNDczIDExMC41ODI1IDQyNi4zNDJRMTA5LjcxMjQ5OTk5OTk5OTk5IDQyNS4yMTEgMTA5LjcxMjQ5OTk5OTk5OTk5IDQyMy4zMjZRMTA5LjcxMjQ5OTk5OTk5OTk5IDQyMS41ODYgMTEwLjU4MjUgNDIwLjI4MVExMTEuNDUyNSA0MTguOTc2IDExMy4wMTg0OTk5OTk5OTk5OSA0MTguMjhRMTE0LjU4NDQ5OTk5OTk5OTk5IDQxNy41ODQgMTE2LjY0MzUgNDE3LjU4NFExMTkuNTcyNDk5OTk5OTk5OTkgNDE3LjU4NCAxMjEuNDQzIDQxOS4wNDg1UTEyMy4zMTM1IDQyMC41MTMgMTIzLjUxNjUgNDIzLjA2NUgxMTkuODYyNVExMTkuNzc1NSA0MjEuOTYzIDExOC44MTg1IDQyMS4xOFExMTcuODYxNDk5OTk5OTk5OTkgNDIwLjM5NyAxMTYuMjk1NSA0MjAuMzk3UTExNC44NzQ1IDQyMC4zOTcgMTEzLjk3NTUgNDIxLjEyMTk5OTk5OTk5OTk2UTExMy4wNzY1IDQyMS44NDcgMTEzLjA3NjUgNDIzLjIxUTExMy4wNzY1IDQyNC4xMzggMTEzLjY0MiA0MjQuNzMyNDk5OTk5OTk5OTZRMTE0LjIwNzUgNDI1LjMyNyAxMTUuMDc3NDk5OTk5OTk5OTkgNDI1LjY3NVExMTUuOTQ3NDk5OTk5OTk5OTkgNDI2LjAyMyAxMTcuNDU1NSA0MjYuNDI5UTExOS40NTY0OTk5OTk5OTk5OSA0MjYuOTggMTIwLjcxNzk5OTk5OTk5OTk5IDQyNy41MzFRMTIxLjk3OTUgNDI4LjA4MiAxMjIuODY0IDQyOS4yMjc0OTk5OTk5OTk5NlExMjMuNzQ4NDk5OTk5OTk5OTkgNDMwLjM3MyAxMjMuNzQ4NDk5OTk5OTk5OTkgNDMyLjI4N1ExMjMuNzQ4NDk5OTk5OTk5OTkgNDMzLjgyNCAxMjIuOTIyIDQzNS4xODdRMTIyLjA5NTUgNDM2LjU1IDEyMC41MTUgNDM3LjM3NjQ5OTk5OTk5OTk2UTExOC45MzQ1IDQzOC4yMDMgMTE2Ljc4ODUgNDM4LjIwM1ExMTQuNzU4NSA0MzguMjAzIDExMy4xMzQ1IDQzNy40OTI0OTk5OTk5OTk5NVExMTEuNTEwNSA0MzYuNzgyIDExMC41ODI1IDQzNS40NzdRMTA5LjY1NDUgNDM0LjE3MiAxMDkuNjU0NSA0MzIuNDMyWk0xMzkuOTY5NDk5OTk5OTk5OTggNDE3Ljg0NVY0MzguMEgxMzYuNjYzNVY0MTcuODQ1Wk0xNzQuNTQ3NDk5OTk5OTk5OTkgNDE3Ljg0NVY0MzguMEgxNzEuMjQxNVY0MjQuMTk2TDE2NS4wOTM1IDQzOC4wSDE2Mi44MDI1TDE1Ni42MjU1IDQyNC4xOTZWNDM4LjBIMTUzLjMxOTVWNDE3Ljg0NUgxNTYuODg2NDk5OTk5OTk5OThMMTYzLjk2MjUgNDMzLjY1TDE3MS4wMDk1IDQxNy44NDVaTTE5NC44NTc1IDQyOS44MjJIMTkxLjIwMzVWNDM4LjBIMTg3Ljg5NzVWNDE3Ljg0NUgxOTQuODU3NVExOTcuMTc3NSA0MTcuODQ1IDE5OC43ODcgNDE4LjY0MjUwMDAwMDAwMDA0UTIwMC4zOTY1IDQxOS40NCAyMDEuMTk0MDAwMDAwMDAwMDIgNDIwLjgwM1EyMDEuOTkxNSA0MjIuMTY2IDIwMS45OTE1IDQyMy44NDhRMjAxLjk5MTUgNDI1LjM4NSAyMDEuMjY2NSA0MjYuNzQ4UTIwMC41NDE0OTk5OTk5OTk5OCA0MjguMTExIDE5OC45NDY1IDQyOC45NjY1UTE5Ny4zNTE1IDQyOS44MjIgMTk0Ljg1NzUgNDI5LjgyMlpNMTk4LjU5ODUgNDIzLjg0OFExOTguNTk4NSA0MjAuNTQyIDE5NC44NTc1IDQyMC41NDJIMTkxLjIwMzVWNDI3LjEyNUgxOTQuODU3NVExOTYuNzQyNSA0MjcuMTI1IDE5Ny42NzA1IDQyNi4yNjk1UTE5OC41OTg1IDQyNS40MTQgMTk4LjU5ODUgNDIzLjg0OFpNMjE3LjQ1ODUgNDM1LjMzMkgyMjQuMjczNDk5OTk5OTk5OThWNDM4LjBIMjE0LjE1MjVWNDE3Ljg0NUgyMTcuNDU4NVpNMjM5LjMzNDUgNDE3Ljg0NVY0MzguMEgyMzYuMDI4NVY0MTcuODQ1Wk0yNjQuNTQ1NSA0MTcuODQ1VjQyMC41NDJIMjU1Ljk5MDVWNDI2LjQ4N0gyNjIuNjYwNVY0MjkuMTg0SDI1NS45OTA1VjQzOC4wSDI1Mi42ODQ1VjQxNy44NDVaTTI3OS45MjU1IDQxNy44NDVWNDM4LjBIMjc2LjYxOTVWNDE3Ljg0NVpNMzAyLjQ2ODUgNDE3LjU4NFEzMDUuNjg3NSA0MTcuNTg0IDMwOC4xOTYgNDE5LjE2NDVRMzEwLjcwNDUgNDIwLjc0NSAzMTEuODM1NSA0MjMuNjQ1SDMwNy44NjI1UTMwNy4wNzk1IDQyMi4wNSAzMDUuNjg3NSA0MjEuMjY3UTMwNC4yOTU1IDQyMC40ODQgMzAyLjQ2ODUgNDIwLjQ4NFEzMDAuNDY3NTAwMDAwMDAwMDMgNDIwLjQ4NCAyOTguOTAxNTAwMDAwMDAwMDYgNDIxLjM4M1EyOTcuMzM1NSA0MjIuMjgyIDI5Ni40NTEgNDIzLjk2NFEyOTUuNTY2NSA0MjUuNjQ2IDI5NS41NjY1IDQyNy44NzlRMjk1LjU2NjUgNDMwLjExMiAyOTYuNDUxIDQzMS43OTRRMjk3LjMzNTUgNDMzLjQ3NiAyOTguOTAxNTAwMDAwMDAwMDYgNDM0LjM4OTVRMzAwLjQ2NzUwMDAwMDAwMDAzIDQzNS4zMDMgMzAyLjQ2ODUgNDM1LjMwM1EzMDQuMjk1NSA0MzUuMzAzIDMwNS42ODc1IDQzNC41MlEzMDcuMDc5NSA0MzMuNzM3IDMwNy44NjI1IDQzMi4xNDJIMzExLjgzNTVRMzEwLjcwNDUgNDM1LjA0MiAzMDguMTk2IDQzNi42MDc5OTk5OTk5OTk5NVEzMDUuNjg3NSA0MzguMTc0IDMwMi40Njg1IDQzOC4xNzRRMjk5LjYyNjUgNDM4LjE3NCAyOTcuMjc3NTAwMDAwMDAwMDMgNDM2Ljg1NDUwMDAwMDAwMDAzUTI5NC45Mjg1IDQzNS41MzUgMjkzLjU1MSA0MzMuMTg2MDAwMDAwMDAwMDRRMjkyLjE3MzUgNDMwLjgzNyAyOTIuMTczNSA0MjcuODc5UTI5Mi4xNzM1IDQyNC45MjEgMjkzLjU1MSA0MjIuNTcyUTI5NC45Mjg1IDQyMC4yMjMgMjk3LjI5MjAwMDAwMDAwMDAzIDQxOC45MDM1UTI5OS42NTU1IDQxNy41ODQgMzAyLjQ2ODUgNDE3LjU4NFpNMzM2Ljg0MzUwMDAwMDAwMDA2IDQzMy44ODJIMzI4LjQwNDUwMDAwMDAwMDA0TDMyNi45NTQ1MDAwMDAwMDAwNSA0MzguMEgzMjMuNTAzNTAwMDAwMDAwMDNMMzMwLjcyNDUwMDAwMDAwMDAzIDQxNy44MTZIMzM0LjU1MjUwMDAwMDAwMDA3TDM0MS43NzM1IDQzOC4wSDMzOC4yOTM1MDAwMDAwMDAwNVpNMzM1LjkxNTUwMDAwMDAwMDA3IDQzMS4xODUgMzMyLjYzODUgNDIxLjgxOCAzMjkuMzMyNTAwMDAwMDAwMDQgNDMxLjE4NVpNMzcxLjE4OTUwMDAwMDAwMDA3IDQyNy45OTVRMzcxLjE4OTUwMDAwMDAwMDA3IDQzMS4wNjkgMzY5Ljg3MDAwMDAwMDAwMDA2IDQzMy4zMzFRMzY4LjU1MDUwMDAwMDAwMDA2IDQzNS41OTMgMzY2LjEyOSA0MzYuNzk2NTAwMDAwMDAwMDRRMzYzLjcwNzUwMDAwMDAwMDA0IDQzOC4wIDM2MC40ODg1MDAwMDAwMDAwNCA0MzguMEgzNTMuOTA1NTAwMDAwMDAwMVY0MTcuODQ1SDM2MC40ODg1MDAwMDAwMDAwNFEzNjMuNzA3NTAwMDAwMDAwMDQgNDE3Ljg0NSAzNjYuMTI5IDQxOS4wNzc1UTM2OC41NTA1MDAwMDAwMDAwNiA0MjAuMzEgMzY5Ljg3MDAwMDAwMDAwMDA2IDQyMi42MTU1UTM3MS4xODk1MDAwMDAwMDAwNyA0MjQuOTIxIDM3MS4xODk1MDAwMDAwMDAwNyA0MjcuOTk1Wk0zNjcuNzk2NTAwMDAwMDAwMDQgNDI3Ljk5NVEzNjcuNzk2NTAwMDAwMDAwMDQgNDI0LjQ4NiAzNjUuOTExNTAwMDAwMDAwMDUgNDIyLjUxNFEzNjQuMDI2NTAwMDAwMDAwMDYgNDIwLjU0MiAzNjAuNDg4NTAwMDAwMDAwMDQgNDIwLjU0MkgzNTcuMjExNTAwMDAwMDAwMDZWNDM1LjMwM0gzNjAuNDg4NTAwMDAwMDAwMDRRMzY0LjAyNjUwMDAwMDAwMDA2IDQzNS4zMDMgMzY1LjkxMTUwMDAwMDAwMDA1IDQzMy4zODlRMzY3Ljc5NjUwMDAwMDAwMDA0IDQzMS40NzUgMzY3Ljc5NjUwMDAwMDAwMDA0IDQyNy45OTVaTTM4Mi4zNjQ1IDQyNy44NzlRMzgyLjM2NDUgNDI0LjkyMSAzODMuNzQyIDQyMi41NzJRMzg1LjExOTUgNDIwLjIyMyAzODcuNDgzMDAwMDAwMDAwMDYgNDE4LjkwMzVRMzg5Ljg0NjUwMDAwMDAwMDA1IDQxNy41ODQgMzkyLjY1OTUwMDAwMDAwMDA0IDQxNy41ODRRMzk1LjUwMTUgNDE3LjU4NCAzOTcuODY1IDQxOC45MDM1UTQwMC4yMjg1MDAwMDAwMDAwNSA0MjAuMjIzIDQwMS41OTE1MDAwMDAwMDAwNSA0MjIuNTcyUTQwMi45NTQ1MDAwMDAwMDAwNSA0MjQuOTIxIDQwMi45NTQ1MDAwMDAwMDAwNSA0MjcuODc5UTQwMi45NTQ1MDAwMDAwMDAwNSA0MzAuODM3IDQwMS41OTE1MDAwMDAwMDAwNSA0MzMuMjAwNTAwMDAwMDAwMDNRNDAwLjIyODUwMDAwMDAwMDA1IDQzNS41NjQgMzk3Ljg2NSA0MzYuODgzNVEzOTUuNTAxNSA0MzguMjAzIDM5Mi42NTk1MDAwMDAwMDAwNCA0MzguMjAzUTM4OS44NDY1MDAwMDAwMDAwNSA0MzguMjAzIDM4Ny40ODMwMDAwMDAwMDAwNiA0MzYuODgzNVEzODUuMTE5NSA0MzUuNTY0IDM4My43NDIgNDMzLjIwMDUwMDAwMDAwMDAzUTM4Mi4zNjQ1IDQzMC44MzcgMzgyLjM2NDUgNDI3Ljg3OVpNMzk5LjU2MTUgNDI3Ljg3OVEzOTkuNTYxNSA0MjUuNjQ2IDM5OC42NzcgNDIzLjk2NFEzOTcuNzkyNSA0MjIuMjgyIDM5Ni4yMjY1MDAwMDAwMDAwNCA0MjEuMzgzUTM5NC42NjA1MDAwMDAwMDAwNyA0MjAuNDg0IDM5Mi42NTk1MDAwMDAwMDAwNCA0MjAuNDg0UTM5MC42NTg1MDAwMDAwMDAwNiA0MjAuNDg0IDM4OS4wOTI1MDAwMDAwMDAxIDQyMS4zODNRMzg3LjUyNjUwMDAwMDAwMDA2IDQyMi4yODIgMzg2LjY0MjAwMDAwMDAwMDA1IDQyMy45NjRRMzg1Ljc1NzUwMDAwMDAwMDA1IDQyNS42NDYgMzg1Ljc1NzUwMDAwMDAwMDA1IDQyNy44NzlRMzg1Ljc1NzUwMDAwMDAwMDA1IDQzMC4xMTIgMzg2LjY0MjAwMDAwMDAwMDA1IDQzMS44MDg1UTM4Ny41MjY1MDAwMDAwMDAwNiA0MzMuNTA1IDM4OS4wOTI1MDAwMDAwMDAxIDQzNC40MTg1UTM5MC42NTg1MDAwMDAwMDAwNiA0MzUuMzMyIDM5Mi42NTk1MDAwMDAwMDAwNCA0MzUuMzMyUTM5NC42NjA1MDAwMDAwMDAwNyA0MzUuMzMyIDM5Ni4yMjY1MDAwMDAwMDAwNCA0MzQuNDE4NVEzOTcuNzkyNSA0MzMuNTA1IDM5OC42NzcgNDMxLjgwODVRMzk5LjU2MTUgNDMwLjExMiAzOTkuNTYxNSA0MjcuODc5WiIgZmlsbD0iI0Q0RDlFMiIvPjwvc3ZnPg=="); --logo: var(--logo-c); }
+  :root[data-tema="escuro"] { --logo: var(--logo-e); }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema]) { --logo: var(--logo-e); } }
+  .logo { background: var(--logo) center / contain no-repeat; aspect-ratio: 1; flex: none; display: block; }
+  .logo-grande { width: 112px; margin: 0 auto 14px; }
+  .logo-pequena { width: 46px; }
+  h1.marca { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  h1.marca { font-size: 1.55rem; margin: 0; letter-spacing: -.01em; }
+  .centro h1 { text-align: center; }
+  .centro .muted { text-align: center; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .centro { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+  .centro .card { width: 100%; max-width: 380px; }
+
+  label { display: block; font-weight: 600; font-size: .88rem; margin: 14px 0 6px; }
+  input, select, textarea { width: 100%; min-width: 0; max-width: 100%; padding: 11px 12px; font: inherit; color: var(--txt);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .par > div > label:first-child { margin-top: 14px; }
+
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--txt); padding: 10px 14px; }
+  .aula button[data-areg], #rg-sim { background: #2e7d32; border-color: #2e7d32; color: #fff; font-weight: 600; }
+  button.primario { background: var(--brand); color: var(--brand-txt); border-color: var(--brand); font-weight: 600; width: 100%; margin-top: 20px; padding: 13px; }
+  button.perigo { color: var(--err); }
+  button.link { border: 0; background: none; color: var(--brand); padding: 4px 6px; }
+  button:disabled { opacity: .55; cursor: default; }
+
+  header.topo { position: relative; text-align: center; padding: 24px 56px 10px; }
+  header.topo .sair { position: absolute; right: -6px; top: 12px; }
+  header.topo .atualizar { position: absolute; left: -4px; top: 8px; width: 42px; height: 42px; padding: 0; border: 0; background: none; color: var(--brand); display: grid; place-items: center; border-radius: 999px; }
+  header.topo .atualizar svg { width: 22px; height: 22px; }
+  .rodape-acoes { display: flex; gap: 8px; margin: 24px 0 8px; }
+  .rodape-acoes button { flex: 1; font-size: .85rem; }
+  header.topo .atualizar.girando svg { animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { header.topo .atualizar.girando svg { animation: none; opacity: .5; } }
+  .btn-tema { width: 42px; height: 42px; padding: 0; border: 0; background: none; color: var(--brand); display: grid; place-items: center; border-radius: 999px; }
+  .btn-tema svg { width: 22px; height: 22px; }
+  header.topo .btn-tema { position: absolute; right: -4px; top: 44px; }
+  .login-tema { position: fixed; top: 10px; right: 10px; }
+  header.topo .ola { margin-top: 6px; font-size: 1.08rem; font-weight: 600; }
+  header.topo .pequeno { font-size: .82rem; margin-top: 1px; word-break: break-all; }
+
+  /* Campo de data: texto bonito por cima, seletor nativo (transparente) por baixo — não estoura a tela no iPhone */
+  .data-campo { position: relative; width: 100%; overflow: hidden; border-radius: 10px; }
+  .data-campo .data-txt { min-height: 46px; display: flex; align-items: center; padding: 11px 36px 11px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .data-campo .data-txt::after { content: "\25BE"; position: absolute; right: 14px; color: var(--muted); }
+  .data-campo input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+    opacity: 0; -webkit-appearance: none; appearance: none; font-size: 16px; cursor: pointer; }
+  .data-campo:focus-within .data-txt { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .abas { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .abas button { white-space: nowrap; border-radius: 999px; padding: 8px 16px; }
+  .abas button[aria-selected="true"] { background: var(--brand); color: var(--brand-txt); border-color: var(--brand); font-weight: 600; }
+  .secoes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 6px 0 14px; background: var(--card); }
+  .secoes button { border: 0; border-radius: 0; padding: 12px 8px; background: transparent; }
+  .secoes button[aria-selected="true"] { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  .sub { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .sub button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 8px 0; color: var(--muted); font-size: .8rem; line-height: 1.2; white-space: normal; }
+  .sub button[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+
+  .pres-box { margin: 14px 0; padding: 12px 14px 10px; border-radius: 14px; background: var(--ok-soft); border: 1px solid var(--verde-linha); }
+  .pres-box .pres-tit { font-weight: 800; color: var(--ok); font-size: 1rem; margin-bottom: 2px; }
+  .pres-box > label:first-of-type { margin-top: 10px; }
+  .pres-box .pres-abrir { width: 100%; margin-top: 10px; background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 700; }
+  .pres-box .pres-acoes, .alu-pick .pres-acoes { display: flex; gap: 10px; margin-top: 10px; }
+  .pres-box .pres-acoes button, .alu-pick .pres-acoes button { flex: 1; padding: 12px; }
+  .pres-box .dica.trava { margin-top: 10px; }
+  .alu-pick { margin-top: 6px; }
+  .alu-pick .alu-nome { padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); border: 1px solid var(--azul-linha); margin-bottom: 8px; }
+  .alu-pick .alu-abrir { width: 100%; }
+  .alu-pick .alu-grupo { padding: 8px 0 2px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+  .alu-pick .pres-lista { margin-top: 8px; }
+  .aula .cont-card { margin: 8px 0 6px; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); border: 1px solid var(--azul-linha); }
+  .aula .cont-card .det { margin: 4px 0 0; }
+  .pres-lista { margin-top: 8px; border: 1px solid var(--verde-linha); border-radius: 10px; padding: 0 12px; background: var(--card); }
+  .pres-lista label.ck { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1rem; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .pres-lista label.ck:last-child { border-bottom: 0; }
+  .pres-lista label.ck-todos { font-weight: 700; }
+  .pres-lista input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--ok); }
+  .pres-box .contador { color: var(--ok); }
+  .pres-box .contador.zero { color: var(--muted); }
+  .aula .pres-card { margin: 8px 0 10px; padding: 9px 12px; border-radius: 10px; background: var(--ok-soft); border: 1px solid var(--verde-linha); color: var(--txt); font-size: .92rem; }
+  .aula .instr-card { margin: 8px 0 4px; padding: 7px 12px; border-radius: 10px; background: var(--roxo-soft); color: var(--txt); font-size: .92rem; }
+  .aula .instr-card strong { color: var(--roxo); }
+  .aula .pres-card strong { color: var(--ok); }
+  .aula .pres-sep { width: 40%; margin: 8px auto; border-top: 1px solid var(--ok); opacity: .45; }
+  .aula .pres-total { text-align: center; }
+  .aula hr.sec-div { border: 0; border-top: 1px solid var(--line); margin: 20px 0 6px; }
+  .pres { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; background: var(--card); max-height: 300px; overflow-y: auto; }
+  .pres label.ck { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1rem; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .pres label.ck:last-child { border-bottom: 0; }
+  .pres input, .claves input { width: 20px; height: 20px; padding: 0; flex: none; }
+  .claves { display: flex; gap: 10px; flex-wrap: wrap; }
+  .claves label.ck { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; font-size: 1rem; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 2px; }
+  .modos button { border-radius: 999px; padding: 8px 10px; }
+  .modos button[aria-selected="true"] { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); font-weight: 700; }
+  .hino-linha { display: grid; grid-template-columns: 1fr 1.3fr 46px; gap: 8px; align-items: stretch; }
+  .hino-linha .mais { padding: 0; font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--brand-txt); background: var(--brand); border-color: var(--brand); }
+  .nota { margin-top: 8px; padding: 9px 11px; border-radius: 10px; background: var(--brand-soft); color: var(--txt); font-size: .86rem; }
+  .hinos-lista table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .95rem; }
+  .hinos-lista th { text-align: left; font-size: .78rem; color: var(--muted); font-weight: 600; padding: 4px 6px; }
+  .hinos-lista td { padding: 6px; border-top: 1px solid var(--line); }
+  .hinos-lista td:last-child { text-align: right; }
+  .hinos-lista button { padding: 5px 10px; font-size: .85rem; }
+  .pres-linha { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: .88rem; font-weight: 600; }
+  .chip button { border: 0; background: none; padding: 0 4px; color: inherit; font-size: 1.1rem; line-height: 1; }
+  .contador { margin: 8px 2px 0; font-weight: 700; font-size: .98rem; }
+  .contador.zero { color: var(--muted); font-weight: 500; }
+  .tag { display: inline-block; white-space: nowrap; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-right: 6px; }
+  .dica { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--brand-soft); font-size: .9rem; line-height: 1.4; }
+  .aula h3 { margin: 22px 0 4px; text-align: center; font-size: 1.15rem; }
+  .aula .item label.sel { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; margin: 0; font-weight: inherit; }
+  .aula:not(.selecionando) .item label.sel input { display: none; }
+  .aula:not(.selecionando) .item label.sel { cursor: default; }
+  .aula .barra-sel .dica-sel { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
+  .aula .acoes-col { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .aula .acoes-col button { width: 100%; margin: 0; }
+  .aula .acoes-col .linha-sel { display: flex; gap: 8px; }
+  .aula .acoes-col .linha-sel button { flex: 1; }
+  .aula .item label.sel input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; }
+  .aula .item label.sel > div { flex: 1; min-width: 0; }
+  .aula .acoes-aula { display: flex; gap: 8px; margin-top: 16px; }
+  .aula .acoes-aula button { flex: 1; }
+  .aula .acoes-aula { flex-wrap: wrap; }
+  .aula .acoes-aula .todos { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+  ul.sim { list-style: none; padding: 0; margin: 10px 0; } ul.sim li { padding: 6px 0; font-size: .9rem; }
+  .sim-ok b { color: #2e7d32; } .sim-aviso b { color: #b26a00; } .sim-erro b { color: #c62828; }
+  .aula .acoes-aula .dica-sel { flex: 1; align-self: center; color: var(--muted); font-size: .85rem; }
+  .aula h4 { margin: 16px 0 2px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .aula .item { padding: 10px 0; font-size: .93rem; line-height: 1.45; }
+  .aula .item .det { color: var(--muted); }
+  .aula .hinos-cartao { margin: 4px 0 6px; padding-left: 22px; }
+  .aula .det strong { font-size: inherit; font-weight: 700; color: var(--txt); }   /* rótulos (Instrutor:, Obs.:, Presentes:) no tamanho do texto, em branco (escuro) / preto (claro) */
+  .aula .item .bt { display: flex; gap: 8px; margin-top: 8px; }
+  .aula .item .bt button { padding: 6px 12px; font-size: .85rem; }
+  .aula .item .erro-msg { margin-top: 6px; font-size: .86rem; color: var(--err); }
+  .aula .sub2 { margin: 12px 0 0; font-weight: 700; font-size: .95rem; }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 22px 0 4px; }
+  .sugestao { margin-top: 14px; padding: 12px; border: 1px dashed var(--brand); border-radius: 10px; background: var(--brand-soft); font-size: .92rem; }
+  .sugestao button { margin-top: 8px; padding: 7px 12px; }
+  .aviso { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--err-soft); color: var(--err); font-size: .92rem; }
+  .vazio { text-align: center; color: var(--muted); padding: 28px 8px; }
+
+  .reg { margin-bottom: 12px; }
+  .reg .linha1 { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .reg strong { font-size: 1.02rem; }
+  .badge { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.pendente { background: var(--warn-soft); color: var(--warn); }
+  .badge.erro { background: var(--err-soft); color: var(--err); }
+  .reg .det { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+  .reg .acoes { display: flex; gap: 8px; margin-top: 12px; }
+  .reg .erro-msg { margin-top: 8px; font-size: .88rem; color: var(--err); }
+
+  .fundo { position: fixed; inset: 0; background: rgba(10,14,25,.55); display: grid; place-items: center; padding: 16px; z-index: 10; overflow-y: auto; }
+  .fundo .card { width: 100%; max-width: 520px; max-height: 94vh; overflow-y: auto; }
+  .fundo .linha-btn { display: flex; gap: 10px; margin-top: 18px; }
+  .fundo .linha-btn button { flex: 1; padding: 12px; }
+
+  /* no modo escuro mostra o sol (para ir ao claro); no claro, a lua */
+  :root:not([data-tema="escuro"]) .i-sol { display: none; }
+  :root[data-tema="escuro"] .i-lua { display: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema]) .i-sol { display: inline; } :root:not([data-tema]) .i-lua { display: none; } }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--txt); color: var(--bg);
+    padding: 11px 18px; border-radius: 999px; font-size: .92rem; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; max-width: 90vw; text-align: center; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="tela-login" class="centro">
+  <button class="btn-tema login-tema" type="button" data-tema-btn aria-label="Alternar modo claro e escuro" title="Modo claro / escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-lua" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="i-sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+  <form class="card" id="form-login" autocomplete="off">
+    <span class="logo logo-grande" role="img" aria-label="SAM Simplificado"></span>
+    <label for="l-email">E-mail</label>
+    <input id="l-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required>
+    <div id="l-erro" class="aviso" hidden></div>
+    <button class="primario" id="l-btn" type="submit">Entrar</button>
+  </form>
+</div>
+
+<div id="tela-app" hidden>
+  <div class="wrap">
+    <header class="topo">
+      <button class="atualizar" id="btn-atualizar" type="button" aria-label="Atualizar dados" title="Atualizar dados">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg>
+      </button>
+      <button class="link sair" id="btn-sair" type="button">Sair</button>
+      <button class="btn-tema" type="button" data-tema-btn aria-label="Alternar modo claro e escuro" title="Modo claro / escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-lua" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="i-sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+      <h1 class="marca"><span class="logo logo-pequena" role="img" aria-label="Logo SAM"></span>SAM Simplificado</h1>
+      <div class="ola" id="u-ola"></div>
+      <div class="muted pequeno" id="u-email"></div>
+    </header>
+    <div id="aviso-login" class="aviso" hidden>Seu login, senha ou id de instrutor não estão completos na aba Usuários. Você pode registrar lições, mas elas não poderão ser enviadas ao SAM.</div>
+    <nav class="abas" id="abas-local" role="tablist" aria-label="Localidades"></nav>
+    <div class="secoes" role="tablist" aria-label="Seções">
+      <button type="button" role="tab" data-sec="registrar" id="sec-registrar">Registrar Lições</button>
+      <button type="button" role="tab" data-sec="ver" id="sec-ver">Envios Pendentes</button>
+    </div>
+    <main id="conteudo"></main>
+    <div class="rodape-acoes">
+      <button type="button" id="btn-sync">Sincronizar com o SAM</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="fundo" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var S = { token: null, usuario: null, localidades: [], loc: 0, sec: 'registrar', sub: 'metodo', registros: [], msgForm: '', msaModo: 'grupo', escalas: [], fases: [], claves: ['Sol', 'Dó', 'Fá'] };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function titulo(s) {
+    return String(s).toLowerCase().split(' ').map(function (p) {
+      return /^[ivx]+$/.test(p) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1);
+    }).join(' ');
+  }
+  function nomeLoc(l) { return l.exibido ? String(l.nome) : titulo(l.nome); }
+  function perm(k) { return !!(S.usuario && S.usuario.permissoes && S.usuario.permissoes[k]); }
+  function hoje() {
+    var d = new Date(), m = d.getMonth() + 1, dia = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dia < 10 ? '0' : '') + dia;
+  }
+  function isoParaBR(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function brParaISO(br) { var p = String(br).split('/'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : ''; }
+  var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function fmtData(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return 'Escolha a data';
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return DIAS[d.getDay()] + ' - ' + Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] + ' de ' + m[1];
+  }
+  function atualizarData(id) { var i = $(id), t = $(id + '-txt'); if (i && t) t.textContent = fmtData(i.value); }
+  document.addEventListener('input', function (ev) { if (ev.target && ev.target.type === 'date') atualizarData(ev.target.id); }, true);
+  document.addEventListener('change', function (ev) { if (ev.target && ev.target.type === 'date') atualizarData(ev.target.id); }, true);
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (t && t.type === 'date' && t.showPicker) { try { t.showPicker(); } catch (e) {} }
+  });
+  function guardarLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lerLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ler(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function apagar(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+
+  // Endereço do web app do Apps Script (termina em /exec). Só é usado quando a tela roda fora do Apps Script (GitHub Pages).
+  var SAM_API = '';
+  function noAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
+  function enviarRemoto(nome, args) {
+    if (!SAM_API || /^COLE_AQUI/.test(SAM_API)) return Promise.reject(new Error('Endereço do servidor não configurado (SAM_API no index.html).'));
+    // text/plain evita a verificação prévia (CORS) que o Apps Script não responde
+    return fetch(SAM_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: nome, args: args }) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { throw new Error('Falha de comunicação. Verifique a internet e tente de novo.'); });
+  }
+  function chamar(nome) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (ok, falha) {
+      if (!noAppsScript()) { enviarRemoto(nome, args).then(ok, falha); return; }
+      var run = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { falha(new Error((e && e.message) || 'Falha de comunicação.')); });
+      run[nome].apply(run, args);
+    }).then(function (r) {
+      if (r && r.ok === false) {
+        if (r.erro === 'SESSAO_EXPIRADA') { sair(true); throw new Error('Sessão expirada. Entre novamente.'); }
+        throw new Error(r.erro || 'Erro.');
+      }
+      return r;
+    });
+  }
+  // instalável: registra o service worker só no GitHub Pages
+  if (!noAppsScript() && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  var tt;
+  function toast(msg, ms) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, ms || 3200);
+  }
+
+  // ---------- tema claro / escuro ----------
+  function temaAtual() {
+    var t = document.documentElement.getAttribute('data-tema');
+    if (t) return t;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ev.target.closest || !ev.target.closest('[data-tema-btn]')) return;
+    var novo = temaAtual() === 'escuro' ? 'claro' : 'escuro';
+    document.documentElement.setAttribute('data-tema', novo);
+    guardarLocal('tema', novo);
+  });
+
+  // ---------- login ----------
+  $('form-login').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = $('l-btn'); b.disabled = true; b.textContent = 'Entrando…'; $('l-erro').hidden = true;
+    chamar('apiEntrar', $('l-email').value).then(function (r) {
+      S.token = r.token; guardar('tk', r.token); guardarLocal('ultimo_email', r.email);
+      return carregar();
+    }).catch(function (e) {
+      $('l-erro').textContent = e.message; $('l-erro').hidden = false;
+    }).then(function () { b.disabled = false; b.textContent = 'Entrar'; });
+  });
+
+  function sair(silencioso) {
+    if (!silencioso && S.token) { chamar('apiSair', S.token).catch(function () {}); }
+    S.token = null; apagar('tk');
+    $('tela-app').hidden = true; $('tela-login').hidden = false;
+    var ue = lerLocal('ultimo_email'); if (ue && !$('l-email').value) $('l-email').value = ue;
+  }
+  $('btn-sair').addEventListener('click', function () { sair(false); });
+
+  // Atualizar (ícone no topo): só os registros pendentes. Rápido.
+  $('btn-atualizar').addEventListener('click', function () {
+    var b = $('btn-atualizar'); if (b.disabled) return;
+    b.disabled = true; b.classList.add('girando');
+    atualizarRegistros().then(function () { toast('Registros atualizados.'); })
+      .catch(function (e) { toast(e.message); })
+      .then(function () { b.disabled = false; b.classList.remove('girando'); });
+  });
+
+  // Recarrega só as listas da planilha (alunos, turmas, métodos, fases, escalas). O que estiver digitado volta.
+  function recarregarListas() {
+    var antes = $('f-aluno') ? $('f-aluno').value : '';
+    return chamar('apiDados', S.token).then(function (d) {
+      S.usuario = d.usuario; S.localidades = d.localidades; S.fases = d.fases || []; S.escalas = d.escalas || []; S.claves = d.claves || S.claves;
+      render();
+      var sel = $('f-aluno');
+      if (antes && sel && Array.prototype.some.call(sel.options, function (o) { return o.value === antes; })) {
+        sel.value = antes; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+  function rodando(btn, txt, fn) {
+    if (btn.disabled) return;
+    var t0 = btn.textContent; btn.disabled = true; btn.textContent = txt;
+    fn().catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; btn.textContent = t0; });
+  }
+  // Sincroniza com o SAM (1 a 3 minutos): busca alunos, turmas e usuários, grava na planilha e recarrega as listas.
+  $('btn-sync').addEventListener('click', function () {
+    rodando($('btn-sync'), 'Consultando o SAM…', function () {
+      return chamar('apiSincronizarAlunos', S.token).then(function (r) {
+        if (r.ocupado) { toast('Uma sincronização com o SAM já está em andamento.'); return; }
+        return recarregarListas().then(function () {
+          var m = 'SAM sincronizado: ' + r.novos + ' aluno(s) novo(s), ' + r.removidos + ' removido(s), ' + r.atualizados + ' atualizado(s).';
+          if (r.usuarios) m += ' Usuários: ' + r.usuarios.novos + ' novo(s), ' + r.usuarios.atualizados + ' atualizado(s).';
+          else if (r.usuariosErro) m += ' Alunos ok, mas os usuários não foram atualizados: ' + r.usuariosErro;
+          toast(m, 8000);
+        });
+      });
+    });
+  });
+
+  // 1 por aula (data), mais 1 por hino/escala/prova
+  var AULA_TIPOS = ['presenca', 'presenca_msa', 'msa', 'msa_ind', 'metodo', 'hino', 'escala', 'prova'];
+  function contaRegistros(loc) {
+    var datas = {}, n = 0;
+    S.registros.forEach(function (r) {
+      if (r.congregacao !== loc.chave) return;
+      if (AULA_TIPOS.indexOf(r.tipo) >= 0) { if (!datas[r.data]) { datas[r.data] = 1; n++; } } else n++;
+    });
+    return n;
+  }
+  function contarVer() {
+    var loc = localAtual();
+    var qtd = loc ? contaRegistros(loc) : 0;
+    $('sec-ver').textContent = 'Envios Pendentes' + (qtd ? ' (' + qtd + ')' : '');
+  }
+  // atualiza só a lista de registros (sem redesenhar a tela): usado quando a presença ou uma lição é salva
+  function atualizarRegistros() {
+    return chamar('apiRegistros', S.token).then(function (r) {
+      S.registros = r.registros; S.presMsa = r.presMsa || []; contarVer();
+      if (S.aoAtualizarPres) S.aoAtualizarPres();
+      if (S.aoAtualizar) S.aoAtualizar();
+      else if (S.sec === 'ver') render();   // aba Envios Pendentes: redesenha os cartões
+    });
+  }
+
+  function carregar() {
+    return chamar('apiDados', S.token).then(function (d) {
+      S.usuario = d.usuario; S.localidades = d.localidades; S.fases = d.fases || []; S.escalas = d.escalas || []; S.claves = d.claves || S.claves;
+      return chamar('apiRegistros', S.token);
+    }).then(function (r) {
+      S.registros = r.registros; S.presMsa = r.presMsa || [];
+      $('tela-login').hidden = true; $('tela-app').hidden = false;
+      var primeiro = titulo(String(S.usuario.nome || S.usuario.email.split('@')[0]).split(' ')[0]);
+      $('u-ola').textContent = 'Olá, ' + primeiro;
+      $('u-email').textContent = S.usuario.email;
+      $('aviso-login').hidden = !!S.usuario.temLogin;
+      render();
+    });
+  }
+
+  // ---------- navegação ----------
+  $('abas-local').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-i]'); if (!b) return;
+    var l = locais()[Number(b.dataset.i)]; if (l) S.locChave = l.chave;
+    S.msgForm = ''; render();
+  });
+  document.querySelector('.secoes').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-sec]'); if (!b) return;
+    S.sec = b.dataset.sec; S.msgForm = ''; render();
+  });
+
+  // Todas as congregações liberadas aparecem como filtro; em cada seção sem acesso aparece o aviso no lugar do formulário.
+  function locais() { return S.localidades; }
+  function semAcesso(secao, loc) {
+    return '<div class="vazio"><strong>Sem acesso a ' + esc(secao) + '</strong><br>na congregação ' + esc(nomeLoc(loc)) +
+      '.<br>Solicite permissão ao responsável.</div>';
+  }
+  function temAcesso(l) {
+    if (S.sec === 'registrar' && S.sub === 'metodo') return l.alunos.length > 0;
+    if (S.sec === 'registrar' && S.sub === 'msa') return (l.msaAlunos || []).length > 0;
+    if (S.sec === 'registrar' && (S.sub === 'hinos' || S.sub === 'escalas')) return l.alunos.length > 0;
+    if (S.sec === 'registrar' && S.sub === 'provas') return (l.msaAlunos || []).length > 0;
+    return true;
+  }
+  function indiceLoc() {
+    var l = locais(), i = -1;
+    l.forEach(function (x, k) { if (x.chave === S.locChave) i = k; });
+    if (i >= 0) return i;
+    // ainda sem escolha: começa pela primeira congregação com acesso nesta seção
+    l.forEach(function (x, k) { if (i < 0 && temAcesso(x)) i = k; });
+    return i < 0 ? 0 : i;
+  }
+  function localAtual() { return locais()[indiceLoc()]; }
+
+  function render() {
+    var abas = $('abas-local');
+    var LL = locais(), atual = indiceLoc();
+    abas.innerHTML = LL.map(function (l, i) {
+      return '<button type="button" role="tab" data-i="' + i + '" aria-selected="' + (i === atual) + '">' + esc(nomeLoc(l)) + '</button>';
+    }).join('');
+    abas.hidden = LL.length < 2;
+
+    var loc = localAtual();
+    S.aoAtualizar = null; S.aoAtualizarPres = null;
+    $('sec-registrar').setAttribute('aria-selected', S.sec === 'registrar');
+    $('sec-ver').setAttribute('aria-selected', S.sec === 'ver');
+    contarVer();
+
+    if (!loc) {
+      var msgVazio = 'Acesso negado.<br>Solicite permissão ao responsável.';
+      var subs0 = S.sec === 'registrar' ? '<div class="sub" role="tablist">' +
+        ['metodo|Método', 'msa|MSA', 'hinos|Hinos', 'escalas|Escalas', 'provas|Provas'].map(function (x) { var q = x.split('|');
+          return '<button type="button" role="tab" data-sub="' + q[0] + '" aria-selected="' + (S.sub === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>' : '';
+      $('conteudo').innerHTML = '<div class="card">' + subs0 + '<div class="vazio">' + msgVazio + '</div></div>';
+      $('conteudo').querySelectorAll('[data-sub]').forEach(function (b) { b.addEventListener('click', function () { S.sub = b.dataset.sub; render(); }); });
+      return;
+    }
+    S.locChave = loc.chave;
+    if (S.sec === 'registrar') renderRegistrar(loc); else renderVer(loc);
+  }
+
+  // ---------- registrar ----------
+  // oculta=true: a data da lição é a da aula (campo escondido, sincronizado com a data da presença)
+  function campoData(p, v, rotulo, oculta) {
+    if (oculta) return '<input id="' + p + 'data" type="hidden" value="' + esc(v.data || hoje()) + '">';
+    return '<label for="' + p + 'data">' + rotulo + '</label>' +
+      '<div class="data-campo"><div class="data-txt" id="' + p + 'data-txt" aria-hidden="true">' + esc(fmtData(v.data || hoje())) + '</div>' +
+      '<input id="' + p + 'data" type="date" value="' + esc(v.data || hoje()) + '" required></div>';
+  }
+  function camposLicao(p, v, oculta) {
+    v = v || {};
+    return '' + campoData(p, v, 'Data da lição', oculta) +
+      '<div class="par">' +
+        '<div><label for="' + p + 'p1">Página inicial</label><input id="' + p + 'p1" type="number" inputmode="numeric" min="1" value="' + esc(v.p1) + '" required></div>' +
+        '<div><label for="' + p + 'p2">Página final</label><input id="' + p + 'p2" type="number" inputmode="numeric" min="1" value="' + esc(v.p2) + '" required></div>' +
+      '</div>' +
+      '<div class="par">' +
+        '<div><label for="' + p + 'l1">Lição inicial</label><input id="' + p + 'l1" type="number" inputmode="numeric" min="1" value="' + esc(v.l1) + '" required></div>' +
+        '<div><label for="' + p + 'l2">Lição final</label><input id="' + p + 'l2" type="number" inputmode="numeric" min="1" value="' + esc(v.l2) + '" required></div>' +
+      '</div>' +
+      '<label for="' + p + 'obs">Observações <span class="muted">(opcional)</span></label>' +
+      '<textarea id="' + p + 'obs" maxlength="500">' + esc(v.obs) + '</textarea>';
+  }
+
+  function lerCampos(p) {
+    return {
+      data: $(p + 'data').value, p1: $(p + 'p1').value, p2: $(p + 'p2').value,
+      l1: $(p + 'l1').value, l2: $(p + 'l2').value, obs: $(p + 'obs').value
+    };
+  }
+
+  function renderRegistrar(loc) {
+    var subs = '<div class="sub" role="tablist">' +
+      '<button type="button" role="tab" data-sub="metodo" aria-selected="' + (S.sub === 'metodo') + '">Método</button>' +
+      '<button type="button" role="tab" data-sub="msa" aria-selected="' + (S.sub === 'msa') + '">MSA</button>' +
+      '<button type="button" role="tab" data-sub="hinos" aria-selected="' + (S.sub === 'hinos') + '">Hinos</button>' +
+      '<button type="button" role="tab" data-sub="escalas" aria-selected="' + (S.sub === 'escalas') + '">Escalas</button>' +
+      '<button type="button" role="tab" data-sub="provas" aria-selected="' + (S.sub === 'provas') + '">Provas</button></div>';
+    var corpo;
+    if (S.sub === 'provas') {
+      corpo = !alunosDoMsa(loc).length ? semAcesso('Provas', loc) :
+        '<form id="form-prova" autocomplete="off" novalidate>' +
+        '<label for="v-aluno">Aluno</label><select id="v-aluno"><option value="">Selecione o aluno</option>' +
+        alunosDoMsa(loc).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(titulo(a.nome)) + '</option>'; }).join('') + '</select>' +
+        '<div id="v-sugestao" class="sugestao" hidden></div>' +
+        provaCampos('v-') +
+        '<div id="v-erro" class="aviso" hidden></div>' +
+        '<button class="primario" id="v-btn" type="submit">Enviar Prova</button></form>';
+    } else if (S.sub === 'escalas') {
+      corpo = !loc.alunos.length ? semAcesso('Escalas', loc) : !S.escalas.length ?
+        '<div class="vazio">Não encontrei escalas. Confira a aba “ID Escalas” da planilha (colunas id_escala, escala e tipo).</div>' :
+        '<form id="form-esc" autocomplete="off" novalidate>' +
+        '<label for="s-aluno">Aluno</label><select id="s-aluno"><option value="">Selecione o aluno</option>' + opcoesAlunos(loc) + '</select>' +
+        '<div id="s-sugestao" class="sugestao" hidden></div>' +
+        escalasCampos('s-') +
+        '<div id="s-erro" class="aviso" hidden></div>' +
+        '<button class="primario" id="s-btn" type="submit">Enviar Escala(s)</button></form>';
+    } else if (S.sub === 'hinos') {
+      corpo = !loc.alunos.length ? semAcesso('Hinos', loc) :
+        '<form id="form-hino" autocomplete="off" novalidate>' +
+        '<label for="h-aluno">Aluno</label><select id="h-aluno"><option value="">Selecione o aluno</option>' + opcoesAlunos(loc) + '</select>' +
+        '<div id="h-sugestao" class="sugestao" hidden></div>' +
+        hinosCampos('h-') +
+        '<div id="h-erro" class="aviso" hidden></div>' +
+        '<button class="primario" id="h-btn" type="submit">Enviar Hino(s)</button></form>';
+    } else if (S.sub === 'msa') {
+      if (!(loc.msaAlunos || []).length) {
+        corpo = semAcesso('MSA', loc);
+      } else {
+        var modos = '<div class="modos" role="tablist"><button type="button" role="tab" data-modo="grupo" aria-selected="' + (S.msaModo === 'grupo') + '">Grupo</button>' +
+          '<button type="button" role="tab" data-modo="individual" aria-selected="' + (S.msaModo === 'individual') + '">Individual</button></div>';
+        corpo = modos;
+        corpo += S.msaModo === 'individual' ?
+          '<form id="form-ind" autocomplete="off" novalidate>' +
+          '<label for="i-aluno">Aluno</label><select id="i-aluno">' + opcoesMsaInd(loc, hoje()) + '</select>' +
+          '<div class="muted" id="i-dica" style="margin-top:6px" hidden></div>' +
+          '<div id="i-sugestao" class="sugestao" hidden></div>' +
+          msaCampos('i-', null, false, true) +
+          '<div id="i-erro" class="aviso" hidden></div>' +
+          '<button class="primario" id="i-btn" type="submit">Enviar Lição</button></form>' :
+          '<form id="form-msa" autocomplete="off" novalidate>' +
+          '<div id="m-sugestao" class="sugestao" hidden></div>' +
+          presencaCampos('mg-', 'Presença · Alunos da aula', false, true) +
+          '<div class="muted" style="margin-top:10px">Conteúdo opcional: se deixar em branco, a aula é salva só com a presença (dá para editar depois).</div>' +
+          msaCampos('m-', null, false, false) +
+          '<div id="m-erro" class="aviso" hidden></div>' +
+          '<button class="primario" id="m-btn" type="submit">Salvar aula</button></form>';
+      }
+    } else if (!loc.alunos.length) {
+      corpo = semAcesso('Método', loc);
+    } else {
+      corpo = presencaFormHtml('pr-', 'form-pres', !alunosComTurma(loc).length) + '<hr class="sep">' +
+        '<form id="form-reg" autocomplete="off" novalidate>' +
+        '<label for="f-aluno">Aluno</label><select id="f-aluno">' + opcoesMetodo(loc, hoje()) + '</select>' +
+        '<div class="muted" id="f-dica" style="margin-top:6px" hidden></div>' +
+        '<label for="f-metodo">Método</label><select id="f-metodo" disabled><option value="">Escolha o aluno primeiro</option></select>' +
+        '<div id="sugestao" class="sugestao" hidden></div>' +
+        camposLicao('f-', null, true) +
+        '<div id="f-erro" class="aviso" hidden></div>' +
+        '<button class="primario" id="f-btn" type="submit">Enviar Lição</button></form>';
+    }
+    $('conteudo').innerHTML = '<div class="card">' + subs + corpo + '</div>';
+    $('conteudo').querySelectorAll('[data-sub]').forEach(function (b) {
+      b.addEventListener('click', function () { S.sub = b.dataset.sub; render(); });
+    });
+    if (S.sub === 'metodo') { ligarPresencaMetodo(loc); ligarForm(loc); }
+    if (S.sub === 'hinos' && $('form-hino')) ligarHino(loc);
+    if (S.sub === 'escalas' && $('form-esc')) ligarEscala(loc);
+    if (S.sub === 'provas' && $('form-prova')) ligarProva(loc);
+    if (S.sub === 'msa') ligarMsaTela(loc);
+    $('conteudo').querySelectorAll('[data-modo]').forEach(function (b) {
+      b.addEventListener('click', function () { S.msaModo = b.dataset.modo; render(); });
+    });
+  }
+
+  // ---------- MSA (aula em grupo) ----------
+  // Fases em dois níveis: primeiro a fase (1 a 16), depois só as subfases daquela fase.
+  function numFase(f) { return String(f || '').split('.')[0]; }
+  function fasesPrincipais() {
+    var o = []; S.fases.forEach(function (f) { var n = numFase(f); if (o.indexOf(n) < 0) o.push(n); }); return o;
+  }
+  function opcoesFase(rot, sel) {
+    return '<option value="">' + rot + '</option>' + fasesPrincipais().map(function (n) {
+      return '<option value="' + n + '"' + (n === numFase(sel) ? ' selected' : '') + '>Fase ' + n + '</option>'; }).join('');
+  }
+  function montarSubs(p) {
+    [['fd', 'Subfase inicial'], ['fa', 'Subfase final']].forEach(function (x) {
+      var n = $(p + x[0] + '1').value, sub = $(p + x[0] + '2'), manter = sub.value;
+      var lista = n ? S.fases.filter(function (f) { return numFase(f) === n; }) : [];
+      sub.innerHTML = '<option value="">' + x[1] + '</option>' + lista.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
+      sub.disabled = !n;
+      var w = $(p + x[0] + '2w'); if (w) w.hidden = !n; // a subfase só aparece depois de escolher a fase
+      if (manter && lista.indexOf(manter) >= 0) sub.value = manter;
+      desenharSub(p, x[0]);
+    });
+  }
+  // Subfases como lista de escolha única (uma só seleção), abaixo da fase escolhida.
+  function desenharSub(p, k) {
+    var sub = $(p + k + '2'), box = $(p + k + '2l'); if (!box) return;
+    box.innerHTML = Array.prototype.map.call(sub.options, function (o) {
+      if (!o.value) return '';
+      return '<label class="ck"><input type="radio" name="' + p + k + 'r" value="' + esc(o.value) + '"' + (o.value === sub.value ? ' checked' : '') + '> ' + esc(o.value) + '</label>';
+    }).join('');
+  }
+  function setFases(p, de, ate) {
+    $(p + 'fd1').value = numFase(de); $(p + 'fa1').value = numFase(ate); montarSubs(p);
+    $(p + 'fd2').value = de || ''; $(p + 'fa2').value = ate || '';
+    desenharSub(p, 'fd'); desenharSub(p, 'fa');
+  }
+  function ligarFases(p, de, ate) {
+    $(p + 'fd1').addEventListener('change', function () {
+      if (!$(p + 'fa1').value) $(p + 'fa1').value = $(p + 'fd1').value; // fase final começa igual à inicial
+      montarSubs(p);
+    });
+    $(p + 'fd2').addEventListener('change', function () {
+      // fase final igual à inicial: a subfase final já vem igual à inicial
+      if (!$(p + 'fa2').value && $(p + 'fa1').value === $(p + 'fd1').value) $(p + 'fa2').value = $(p + 'fd2').value;
+      desenharSub(p, 'fd'); desenharSub(p, 'fa');
+    });
+    $(p + 'fa2').addEventListener('change', function () { desenharSub(p, 'fa'); });
+    ['fd', 'fa'].forEach(function (k) {
+      $(p + k + '2l').addEventListener('change', function (ev) {
+        if (!ev.target || ev.target.type !== 'radio') return;
+        $(p + k + '2').value = ev.target.value;
+        $(p + k + '2').dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+    $(p + 'fa1').addEventListener('change', function () { montarSubs(p); });
+    setFases(p, de, ate);
+  }
+
+  function fasesCampos(p, v) {
+    v = v || {};
+    return '<div class="par"><div><label for="' + p + 'fd1">Fase inicial</label><select id="' + p + 'fd1">' + opcoesFase('Fase inicial', v.fase_de) + '</select></div>' +
+      '<div><label for="' + p + 'fa1">Fase final</label><select id="' + p + 'fa1">' + opcoesFase('Fase final', v.fase_ate) + '</select></div></div>' +
+      '<div id="' + p + 'fd2w" hidden><label>Subfase inicial</label><select id="' + p + 'fd2" hidden disabled><option value="">Subfase inicial</option></select><div id="' + p + 'fd2l" class="pres subs"></div></div>' +
+      '<div id="' + p + 'fa2w" hidden><label>Subfase final</label><select id="' + p + 'fa2" hidden disabled><option value="">Subfase final</option></select><div id="' + p + 'fa2l" class="pres subs"></div></div>';
+  }
+
+  // indiv=true: lição e clave obrigatórias (individual). Em grupo: lição opcional e, havendo lição, clave obrigatória.
+  function msaCampos(p, v, oculta, indiv) {
+    v = v || {};
+    var opc = indiv ? '' : ' <span class="muted">(opcional)</span>';
+    return '' + campoData(p, v, 'Data da aula', oculta) +
+      fasesCampos(p, v) +
+      '<div class="par"><div><label for="' + p + 'p1">Página inicial</label><input id="' + p + 'p1" type="number" inputmode="numeric" min="1" value="' + esc(v.p1) + '"></div>' +
+      '<div><label for="' + p + 'p2">Página final</label><input id="' + p + 'p2" type="number" inputmode="numeric" min="1" value="' + esc(v.p2) + '"></div></div>' +
+      '<div class="par"><div><label for="' + p + 'l1">Lição inicial' + opc + '</label><input id="' + p + 'l1" type="number" inputmode="numeric" min="1" value="' + esc(v.l1) + '"></div>' +
+      '<div><label for="' + p + 'l2">Lição final' + opc + '</label><input id="' + p + 'l2" type="number" inputmode="numeric" min="1" value="' + esc(v.l2) + '"></div></div>' +
+      '<label>Clave' + (indiv ? '' : ' <span class="muted">(opcional; obrigatória se houver lição)</span>') + '</label><div class="claves" id="' + p + 'cl">' + S.claves.map(function (c) {
+        return '<label class="ck"><input type="checkbox" value="' + esc(c) + '"' + ((v.claves || []).indexOf(c) >= 0 ? ' checked' : '') + '>' + esc(c) + '</label>'; }).join('') + '</div>' +
+      '<label for="' + p + 'obs">Observações <span class="muted">(opcional)</span></label>' +
+      '<textarea id="' + p + 'obs" maxlength="500">' + esc(v.obs) + '</textarea>';
+  }
+
+  // Presença: escolhe o aluno na lista e ele vira uma etiqueta (com × para tirar); "Todos" marca a turma inteira.
+  var PRES = {};
+  function presencaCampos(p, rotulo, semCaixa, recolhe) {
+    var lista = '<div id="' + p + 'plist" class="pres-lista"></div>';
+    var cnt = '<div class="contador zero" id="' + p + 'pres-cnt"></div>';
+    var corpo = recolhe
+      ? '<button type="button" class="pres-abrir" id="' + p + 'abrir">Registrar presença</button>' + cnt +
+        '<div class="dica trava" id="' + p + 'aviso" hidden></div>' +
+        '<div id="' + p + 'painel" hidden>' + lista +
+        '<div class="pres-acoes"><button type="button" id="' + p + 'cancelar">Cancelar</button><button type="button" class="primario" style="margin:0" id="' + p + 'salvar">Salvar presença</button></div></div>'
+      : lista + cnt;
+    return semCaixa ? corpo : '<div class="pres-box"><div class="pres-tit">' + (rotulo || 'Presença') + '</div>' + corpo + '</div>';
+  }
+  // Escolha de UM aluno em lista: botão "Selecionar aluno" abre a lista, "Salvar" fecha e deixa o nome escolhido.
+  // O <select> original continua existindo (escondido) e é quem guarda o valor; o resto do código segue usando sel.value.
+  function pickerAluno(sel) {
+    if (!sel || sel.getAttribute('data-picker')) return;
+    sel.setAttribute('data-picker', '1');
+    var uid = 'alu' + Math.floor(Math.random() * 1e6), escolha = '';
+    var wrap = document.createElement('div'); wrap.className = 'alu-pick';
+    wrap.innerHTML = '<div class="alu-nome" hidden></div><button type="button" class="alu-abrir">Selecionar aluno</button>' +
+      '<div class="alu-painel" hidden><div class="pres-lista alu-lista"></div>' +
+      '<div class="pres-acoes"><button type="button" class="alu-cancelar">Cancelar</button><button type="button" class="primario alu-salvar" style="margin:0" disabled>Salvar</button></div></div>';
+    sel.hidden = true; sel.parentNode.insertBefore(wrap, sel.nextSibling);
+    var nome = wrap.querySelector('.alu-nome'), abrir = wrap.querySelector('.alu-abrir'), painel = wrap.querySelector('.alu-painel'),
+        lista = wrap.querySelector('.alu-lista'), salvar = wrap.querySelector('.alu-salvar'), cancelar = wrap.querySelector('.alu-cancelar');
+    function opcao(o) {
+      return '<label class="ck"><input type="radio" name="' + uid + '" value="' + esc(o.value) + '"' + (o.value === escolha ? ' checked' : '') + '> ' + esc(o.textContent) + '</label>';
+    }
+    function desenharLista() {
+      var html = '';
+      Array.prototype.forEach.call(sel.children, function (c) {
+        if (c.tagName === 'OPTGROUP') { html += '<div class="alu-grupo">' + esc(c.label) + '</div>' + Array.prototype.map.call(c.children, opcao).join(''); }
+        else if (c.value) html += opcao(c);
+      });
+      lista.innerHTML = html || '<div class="muted" style="padding:10px 0">Nenhum aluno disponível.</div>';
+    }
+    function rotulos() {
+      var v = sel.value, o = v ? Array.prototype.filter.call(sel.options, function (x) { return x.value === v; })[0] : null;
+      nome.hidden = !o; nome.innerHTML = o ? '<strong>Aluno:</strong> ' + esc(o.textContent) : '';
+      abrir.textContent = o ? 'Trocar aluno' : 'Selecionar aluno';
+      abrir.hidden = !painel.hidden;
+    }
+    function fechar_() { painel.hidden = true; escolha = sel.value; desenharLista(); rotulos(); salvar.disabled = true; }
+    // valor mudado por código (limpar depois de enviar, restaurar rascunho): a tela acompanha
+    var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', { configurable: true, get: function () { return d.get.call(sel); }, set: function (v) { d.set.call(sel, v); fechar_(); } });
+    new MutationObserver(function () { desenharLista(); rotulos(); }).observe(sel, { childList: true, subtree: true });
+    abrir.addEventListener('click', function () { escolha = sel.value; desenharLista(); painel.hidden = false; salvar.disabled = !escolha; rotulos(); });
+    cancelar.addEventListener('click', fechar_);
+    lista.addEventListener('change', function (ev) { ev.stopPropagation(); escolha = ev.target.value; salvar.disabled = !escolha; });
+    lista.addEventListener('input', function (ev) { ev.stopPropagation(); });
+    salvar.addEventListener('click', function () {
+      if (!escolha) return;
+      var v = escolha; sel.value = v;
+      sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    desenharLista(); rotulos();
+  }
+  // Presença como lista de marcação (primeira linha "Selecionar todos"). Todos os alunos aparecem; os já presentes vêm marcados.
+  // Opcional: se existir o botão "Registrar presença" (p+'abrir'), a lista fica recolhida e só abre ao clicar; "Salvar presença"
+  // confirma (aoSalvar pode devolver uma Promise; false = não fechar) e "Cancelar" volta ao último valor confirmado.
+  function ligarPresenca(p, turma, inicial, aoMudar, aoSalvar) {
+    var box = $(p + 'plist'), cnt = $(p + 'pres-cnt'), T = turma;
+    var abrirB = $(p + 'abrir'), painel = $(p + 'painel'), salvarB = $(p + 'salvar'), cancelarB = $(p + 'cancelar'), aviso = $(p + 'aviso');
+    var recolhe = !!abrirB, confirmado = (inicial || []).slice(), trava = '';
+    PRES[p] = (inicial || []).slice();
+    function alunos() { return T ? T.alunos : []; }
+    function interface_() {
+      if (!recolhe) return;
+      if (trava) painel.hidden = true;
+      abrirB.hidden = !!trava || !painel.hidden;
+      abrirB.textContent = confirmado.length ? 'Editar presença' : 'Registrar presença';
+      aviso.hidden = !trava; aviso.textContent = trava;
+    }
+    function sincronizar() {
+      var al = alunos(), pr = PRES[p];
+      box.querySelectorAll('input[data-id]').forEach(function (i) { i.checked = pr.indexOf(i.getAttribute('data-id')) >= 0; });
+      var t = box.querySelector('input[data-ptodos]'); if (t) t.checked = al.length > 0 && pr.length === al.length;
+      cnt.textContent = T ? pr.length + '/' + al.length + ' Presentes' : '';
+      cnt.className = 'contador' + (pr.length ? '' : ' zero');
+    }
+    function desenhar() {
+      var al = alunos();
+      PRES[p] = al.filter(function (a) { return PRES[p].indexOf(a.id) >= 0; }).map(function (a) { return a.id; });
+      box.innerHTML = !T || !al.length ? '<div class="muted" style="padding:10px 0">' + (T ? 'Nenhum aluno para marcar.' : 'Escolha a turma primeiro.') + '</div>' :
+        '<label class="ck ck-todos"><input type="checkbox" data-ptodos> Selecionar todos</label>' +
+        al.map(function (a) { return '<label class="ck"><input type="checkbox" data-id="' + esc(a.id) + '"> ' + esc(a.rotulo || titulo(a.nome)) + '</label>'; }).join('');
+      sincronizar(); interface_();
+    }
+    box.addEventListener('change', function (ev) {
+      var i = ev.target, al = alunos();
+      if (i.hasAttribute('data-ptodos')) PRES[p] = i.checked ? al.map(function (a) { return a.id; }) : [];
+      else if (i.getAttribute('data-id')) {
+        var marc = {}; box.querySelectorAll('input[data-id]').forEach(function (x) { if (x.checked) marc[x.getAttribute('data-id')] = true; });
+        PRES[p] = al.filter(function (a) { return marc[a.id]; }).map(function (a) { return a.id; });
+      } else return;
+      sincronizar();
+      if (aoMudar) aoMudar();
+    });
+    if (recolhe) {
+      abrirB.addEventListener('click', function () { painel.hidden = false; interface_(); });
+      cancelarB.addEventListener('click', function () { PRES[p] = confirmado.slice(); painel.hidden = true; desenhar(); if (aoMudar) aoMudar(); });
+      salvarB.addEventListener('click', function () {
+        salvarB.disabled = true;
+        Promise.resolve(aoSalvar ? aoSalvar(PRES[p].slice()) : true).then(function (r) {
+          salvarB.disabled = false;
+          if (r === false) return;
+          confirmado = PRES[p].slice(); painel.hidden = true; interface_();
+        }, function () { salvarB.disabled = false; });
+      });
+    }
+    desenhar();
+    return {
+      todos: function () { return PRES[p].slice(); },
+      definir: function (ids, t) { if (t !== undefined) T = t; PRES[p] = (ids || []).slice(); confirmado = PRES[p].slice(); if (recolhe) painel.hidden = true; desenhar(); },
+      aberto: function () { return recolhe && !painel.hidden; },
+      bloquear: function (msg) { trava = msg || ''; interface_(); }
+    };
+  }
+
+  function lerMsa(p) {
+    var cl = []; $(p + 'cl').querySelectorAll('input:checked').forEach(function (c) { cl.push(c.value); });
+    return { data: $(p + 'data').value, fase_de: $(p + 'fd2').value, fase_ate: $(p + 'fa2').value,
+      p1: $(p + 'p1').value, p2: $(p + 'p2').value, l1: $(p + 'l1').value, l2: $(p + 'l2').value,
+      claves: cl, obs: $(p + 'obs').value };
+  }
+
+  function ligarMsa(loc) {
+    var form = $('form-msa');
+    function chave() { return 'rascmsa|' + S.usuario.email + '|' + loc.chave; }
+    ligarFases('m-');
+    var PG = ligarPresenca('mg-', { alunos: alunosMsaPres(loc) }, [], function () { salvarRascunho(); });
+    function ler() { var d = lerMsa('m-'); d.alunos = (PRES['mg-'] || []).slice(); return d; }
+    function salvarRascunho() {
+      var d = ler(); d.t = Date.now();
+      var vazio = !d.fase_de && !d.fase_ate && !d.p1 && !d.p2 && !d.l1 && !d.l2 && !d.claves.length && !d.obs && !d.alunos.length;
+      try { if (vazio) localStorage.removeItem(chave()); else localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+    function limpar() {
+      PG.definir([]);
+      ['m-fd1', 'm-fa1', 'm-p1', 'm-p2', 'm-l1', 'm-l2', 'm-obs'].forEach(function (i) { $(i).value = ''; });
+      $('m-cl').querySelectorAll('input').forEach(function (c) { c.checked = false; });
+      montarSubs('m-');
+    }
+    (function recuperar() {
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem(chave()) || 'null'); if (d && Date.now() - d.t > 14 * 24 * 3600 * 1000) d = null; } catch (e) {}
+      if (!d) return;
+      var box = $('m-sugestao');
+      PG.definir(d.alunos || []);
+      setFases('m-', d.fase_de, d.fase_ate); $('m-p1').value = d.p1; $('m-p2').value = d.p2;
+      $('m-l1').value = d.l1; $('m-l2').value = d.l2; $('m-obs').value = d.obs;
+      $('m-cl').querySelectorAll('input').forEach(function (c) { c.checked = d.claves.indexOf(c.value) >= 0; });
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido e não enviou.<br><button type="button" id="m-desc">Descartar rascunho</button>';
+      $('m-desc').addEventListener('click', function () { try { localStorage.removeItem(chave()); } catch (e) {} limpar(); box.hidden = true; });
+    })();
+    form.addEventListener('input', salvarRascunho);
+    form.addEventListener('change', salvarRascunho);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('m-erro'); erro.hidden = true;
+      var d = ler(); d.congregacao = loc.chave;
+      var b = $('m-btn'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarMsa', S.token, d).then(function () {
+        try { localStorage.removeItem(chave()); } catch (e) {}
+        toast('Aula de grupo salva. Veja em Envios Pendentes.');
+        limpar(); $('m-sugestao').hidden = true; b.disabled = false; b.textContent = 'Salvar aula';
+        return atualizarRegistros();
+      }).catch(function (e) {
+        erro.textContent = e.message; erro.hidden = false; b.disabled = false; b.textContent = 'Salvar aula';
+      });
+    });
+  }
+
+  function ligarInd(loc) {
+    var sel = $('i-aluno'); pickerAluno(sel); var form = $('form-ind'), alunoDoForm = '';
+    function chave() { return 'rascmsai|' + S.usuario.email + '|' + alunoDoForm; }
+    function salvarRascunho(ev) {
+      if (ev && ev.target === sel) return;
+      if (!alunoDoForm) return;
+      var d = lerMsa('i-'); d.t = Date.now();
+      var vazio = !d.fase_de && !d.fase_ate && !d.p1 && !d.p2 && !d.l1 && !d.l2 && !d.claves.length && !d.obs;
+      try { if (vazio) localStorage.removeItem(chave()); else localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+    function limpar() {
+      ['i-fd1', 'i-fa1', 'i-p1', 'i-p2', 'i-l1', 'i-l2', 'i-obs'].forEach(function (i) { $(i).value = ''; });
+      $('i-cl').querySelectorAll('input').forEach(function (c) { c.checked = false; });
+      montarSubs('i-');
+    }
+    // só os alunos presentes na data da aula aparecem
+    function refazerAlunos() {
+      var iso = $('i-data').value, atual = sel.value;
+      sel.innerHTML = opcoesMsaInd(loc, iso);
+      if (atual && Array.prototype.some.call(sel.options, function (o) { return o.value === atual; })) sel.value = atual;
+      else if (atual) { sel.value = ''; alunoDoForm = ''; limpar(); $('i-sugestao').hidden = true; }
+      var d = $('i-dica'); if (d) d.hidden = true;
+    }
+    S.aoAtualizar = refazerAlunos;
+    $('i-data').addEventListener('change', refazerAlunos);
+    refazerAlunos();
+    ligarFases('i-');
+    sel.addEventListener('change', function () {
+      alunoDoForm = sel.value; limpar();
+      var box = $('i-sugestao'); box.hidden = true;
+      if (!alunoDoForm) return;
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem(chave()) || 'null'); if (d && Date.now() - d.t > 14 * 24 * 3600 * 1000) d = null; } catch (e) {}
+      if (!d) return;
+      setFases('i-', d.fase_de, d.fase_ate); $('i-p1').value = d.p1; $('i-p2').value = d.p2; $('i-l1').value = d.l1; $('i-l2').value = d.l2; $('i-obs').value = d.obs;
+      $('i-cl').querySelectorAll('input').forEach(function (c) { c.checked = d.claves.indexOf(c.value) >= 0; });
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido para este aluno e não enviou.<br><button type="button" id="i-desc">Descartar rascunho</button>';
+      $('i-desc').addEventListener('click', function () { try { localStorage.removeItem(chave()); } catch (e) {} limpar(); box.hidden = true; });
+    });
+    form.addEventListener('input', salvarRascunho);
+    form.addEventListener('change', salvarRascunho);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('i-erro'); erro.hidden = true;
+      if (!sel.value) { erro.textContent = 'Selecione o aluno.'; erro.hidden = false; return; }
+      var d = lerMsa('i-'); d.id_membro = sel.value;
+      var b = $('i-btn'); b.disabled = true; b.textContent = 'Enviando…';
+      chamar('apiSalvarMsaInd', S.token, d).then(function () {
+        try { localStorage.removeItem(chave()); } catch (e) {}
+        toast('Lição registrada.');
+        sel.value = ''; alunoDoForm = ''; limpar(); $('i-sugestao').hidden = true; b.disabled = false; b.textContent = 'Enviar Lição';
+        return atualizarRegistros();
+      }).catch(function (e) {
+        erro.textContent = e.message; erro.hidden = false; b.disabled = false; b.textContent = 'Enviar Lição';
+      });
+    });
+  }
+
+  function editarMsaInd(r) {
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar lição de MSA</h1><div class="muted">' + esc(titulo(r.aluno)) + ' · individual</div>' +
+      msaCampos('e-', { data: brParaISO(r.data), fase_de: r.fase_de, fase_ate: r.fase_ate, p1: r.p1, p2: r.p2, l1: r.l1, l2: r.l2, claves: r.claves, obs: r.obs }, true, true) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    ligarFases('e-', r.fase_de, r.fase_ate);
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var d = lerMsa('e-'); d.id_registro = r.id; d.id_membro = r.id_membro;
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarMsaInd', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e) { $('e-erro').textContent = e.message; $('e-erro').hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  // ---------- Hinos ----------
+  function opcoesAlunos(loc) {
+    var grupos = {};
+    var sem = [];
+    function op(a) { return '<option value="' + esc(a.id) + '">' + esc(titulo(a.nome)) + '</option>'; }
+    loc.alunos.forEach(function (a) { if (!a.id_turma) sem.push(a); else (grupos[a.id_turma] = grupos[a.id_turma] || []).push(a); });
+    return loc.turmas.map(function (t) {
+      var lista = grupos[t.id] || [];
+      if (!lista.length) return '';
+      return '<optgroup label="' + esc(titulo(t.curso) + ' · ' + titulo(t.nome)) + '">' + lista.map(op).join('') + '</optgroup>';
+    }).join('') + (sem.length ? '<optgroup label="Sem turma">' + sem.map(op).join('') + '</optgroup>' : '');
+  }
+  function textoHinos(l) {
+    return (l || []).map(function (h) { var p = h.split('-'); return 'Hino ' + p[1] + ' (' + (p[0] === 'P' ? 'Principal' : 'Alternativa') + ')'; }).join(', ');
+  }
+  var HINOS = {}; // lista de hinos de cada formulário (por prefixo)
+
+  function hinosCampos(p, v) {
+    v = v || {};
+    return '' +
+      '<label for="' + p + 'data">Data</label>' +
+      '<div class="data-campo"><div class="data-txt" id="' + p + 'data-txt" aria-hidden="true">' + esc(fmtData(v.data || hoje())) + '</div>' +
+      '<input id="' + p + 'data" type="date" value="' + esc(v.data || hoje()) + '" required></div>' +
+      '<label for="' + p + 'num">Hino</label>' +
+      '<div class="hino-linha"><input id="' + p + 'num" type="text" inputmode="numeric" maxlength="3" placeholder="1 a 480" autocomplete="off">' +
+      '<select id="' + p + 'voz"><option value="">Voz</option><option value="P">Principal</option><option value="A">Alternativa</option></select>' +
+      '<button type="button" class="mais" id="' + p + 'mais" aria-label="Adicionar hino" title="Adicionar hino">+</button></div>' +
+      '<div class="nota">Para lançar <strong>corinho</strong>: digite o número do corinho no campo do hino e, em Observações, escreva “Corinho” e o número dele.</div>' +
+      '<div id="' + p + 'tab" class="hinos-lista"></div>' +
+      '<label for="' + p + 'obs">Observações <span class="muted">(opcional)</span></label>' +
+      '<textarea id="' + p + 'obs" maxlength="500">' + esc(v.obs) + '</textarea>';
+  }
+
+  // Liga o campo de hino: só números de 1 a 480, botão +, lista com Excluir.
+  function ligarHinos(p, inicial, aoMudar) {
+    HINOS[p] = (inicial || []).slice();
+    var num = $(p + 'num'), voz = $(p + 'voz'), tab = $(p + 'tab');
+    var ultimoValido = '';
+    function desenhar(quieto) {
+      tab.innerHTML = HINOS[p].length ? '<table><thead><tr><th>Hino</th><th>Voz</th><th></th></tr></thead><tbody>' + HINOS[p].map(function (h, i) {
+        var q = h.split('-');
+        return '<tr><td>' + esc(q[1]) + '</td><td>' + (q[0] === 'P' ? 'Principal' : 'Alternativa') + '</td><td><button type="button" class="perigo" data-rm="' + i + '">Excluir</button></td></tr>';
+      }).join('') + '</tbody></table>' : '';
+      if (aoMudar && !quieto) aoMudar();
+    }
+    num.addEventListener('input', function () {
+      var v = num.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+      if (v !== '' && Number(v) > 480) v = ultimoValido;   // não aceita acima de 480
+      num.value = v; ultimoValido = v;
+    });
+    function adicionar() {
+      var n = num.value, v = voz.value;
+      if (!n || Number(n) < 1 || Number(n) > 480) return 'Informe o número do hino, de 1 a 480.';
+      if (!v) return 'Selecione a voz (principal ou alternativa).';
+      var item = v + '-' + Number(n);
+      if (HINOS[p].indexOf(item) >= 0) return 'Este hino já foi adicionado com esta voz.';
+      HINOS[p].push(item); num.value = ''; voz.value = ''; ultimoValido = ''; desenhar(); return '';
+    }
+    $(p + 'mais').addEventListener('click', function () {
+      var e = adicionar(); var box = $(p + 'erro');
+      if (e && box) { box.textContent = e; box.hidden = false; } else if (box) box.hidden = true;
+    });
+    num.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $(p + 'mais').click(); } });
+    tab.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rm]'); if (!b) return;
+      HINOS[p].splice(Number(b.dataset.rm), 1); desenhar();
+    });
+    desenhar(true);
+    // usado ao enviar: se há hino e voz preenchidos mas sem clicar no +, adiciona; se só um dos dois, avisa
+    return {
+      definir: function (lista) { HINOS[p] = lista.slice(); desenhar(true); },
+      fechar: function () {
+        if (!num.value && !voz.value) return '';
+        if (num.value && voz.value) return adicionar();
+        return num.value ? 'Selecione a voz e clique em + para adicionar o hino.' : 'Informe o número do hino e clique em +.';
+      }
+    };
+  }
+
+  function ligarHino(loc) {
+    var sel = $('h-aluno'); pickerAluno(sel); var form = $('form-hino'), alunoDoForm = '';
+    function chave() { return 'raschino|' + S.usuario.email + '|' + alunoDoForm; }
+    function salvarRascunho(ev) {
+      if (ev && ev.target === sel) return;
+      if (!alunoDoForm) return;
+      var d = { data: $('h-data').value, hinos: HINOS['h-'].slice(), obs: $('h-obs').value, t: Date.now() };
+      try { if (!d.hinos.length && !d.obs) localStorage.removeItem(chave()); else localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+    var H = ligarHinos('h-', [], salvarRascunho);
+    function limpar() { H.definir([]); $('h-obs').value = ''; $('h-num').value = ''; $('h-voz').value = ''; }
+    sel.addEventListener('change', function () {
+      alunoDoForm = sel.value; limpar();
+      var box = $('h-sugestao'); box.hidden = true;
+      if (!alunoDoForm) return;
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem(chave()) || 'null'); if (d && Date.now() - d.t > 14 * 24 * 3600 * 1000) d = null; } catch (e) {}
+      if (!d) return;
+      $('h-data').value = d.data || $('h-data').value; atualizarData('h-data');
+      $('h-obs').value = d.obs || '';
+      H.definir(d.hinos);
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido para este aluno e não enviou.<br><button type="button" id="h-desc">Descartar rascunho</button>';
+      $('h-desc').addEventListener('click', function () { try { localStorage.removeItem(chave()); } catch (e) {} limpar(); box.hidden = true; });
+    });
+    form.addEventListener('input', salvarRascunho);
+    form.addEventListener('change', salvarRascunho);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('h-erro'); erro.hidden = true;
+      if (!sel.value) { erro.textContent = 'Selecione o aluno.'; erro.hidden = false; return; }
+      var e = H.fechar(); if (e) { erro.textContent = e; erro.hidden = false; return; }
+      var d = { id_membro: sel.value, data: $('h-data').value, hinos: HINOS['h-'].slice(), obs: $('h-obs').value };
+      var b = $('h-btn'); b.disabled = true; b.textContent = 'Enviando…';
+      chamar('apiSalvarHino', S.token, d).then(function () {
+        try { localStorage.removeItem(chave()); } catch (e2) {}
+        toast('Hino(s) registrado(s).');
+        var data = d.data;
+        return carregar().then(function () { if ($('h-data')) { $('h-data').value = data; atualizarData('h-data'); } });
+      }).catch(function (e3) { erro.textContent = e3.message; erro.hidden = false; b.disabled = false; b.textContent = 'Enviar Hino(s)'; });
+    });
+  }
+
+  function editarHino(r) {
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar hinos</h1><div class="muted">' + esc(titulo(r.aluno)) + '</div>' +
+      hinosCampos('e-', { data: brParaISO(r.data), obs: r.obs }) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    var H = ligarHinos('e-', r.hinos);
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('e-erro'); erro.hidden = true;
+      var e = H.fechar(); if (e) { erro.textContent = e; erro.hidden = false; return; }
+      var d = { id_registro: r.id, id_membro: r.id_membro, data: $('e-data').value, hinos: HINOS['e-'].slice(), obs: $('e-obs').value };
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarHino', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e2) { erro.textContent = e2.message; erro.hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  // ---------- Escalas ----------
+  var ESCS = {}; // escalas (ids) marcadas em cada formulário
+  function nomesEscalas(ids) {
+    return (ids || []).map(function (i) { var e = S.escalas.filter(function (x) { return x.id === i; })[0]; return e ? e.nome : 'Escala ' + i; }).join(', ');
+  }
+  function tiposEscala() {
+    var t = []; S.escalas.forEach(function (e) { if (e.tipo && t.indexOf(e.tipo) < 0) t.push(e.tipo); }); return t;
+  }
+  function escalasCampos(p, v) {
+    v = v || {};
+    return '' +
+      '<label for="' + p + 'data">Data</label>' +
+      '<div class="data-campo"><div class="data-txt" id="' + p + 'data-txt" aria-hidden="true">' + esc(fmtData(v.data || hoje())) + '</div>' +
+      '<input id="' + p + 'data" type="date" value="' + esc(v.data || hoje()) + '" required></div>' +
+      '<label for="' + p + 'tipo">Tipo de escala</label><select id="' + p + 'tipo"><option value="">Selecione o tipo</option>' +
+      tiposEscala().map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('') + '</select>' +
+      '<div id="' + p + 'lista" class="pres" hidden></div>' +
+      '<div id="' + p + 'sel"></div>' +
+      '<label for="' + p + 'obs">Observações <span class="muted">(opcional)</span></label>' +
+      '<textarea id="' + p + 'obs" maxlength="500">' + esc(v.obs) + '</textarea>';
+  }
+  // Tipo -> só as escalas daquele tipo. O que já foi marcado fica guardado ao trocar de tipo.
+  function ligarEscalas(p, inicial, aoMudar) {
+    ESCS[p] = (inicial || []).slice();
+    var tipo = $(p + 'tipo'), lista = $(p + 'lista'), sel = $(p + 'sel');
+    function chips(quieto) {
+      var ids = ESCS[p].slice().sort(function (a, b) { return Number(a) - Number(b); });
+      sel.innerHTML = ids.length ? '<div class="contador">' + ids.length + (ids.length === 1 ? ' escala selecionada' : ' escalas selecionadas') + '</div><div class="chips">' +
+        ids.map(function (i) { return '<span class="chip">' + esc(nomesEscalas([i])) + '<button type="button" data-rm="' + esc(i) + '" aria-label="Remover">×</button></span>'; }).join('') + '</div>' : '';
+      if (aoMudar && !quieto) aoMudar();
+    }
+    function mostrar() {
+      var t = tipo.value;
+      lista.hidden = !t;
+      if (!t) { lista.innerHTML = ''; return; }
+      lista.innerHTML = S.escalas.filter(function (e) { return e.tipo === t; }).map(function (e) {
+        return '<label class="ck"><input type="checkbox" value="' + esc(e.id) + '"' + (ESCS[p].indexOf(e.id) >= 0 ? ' checked' : '') + '> ' + esc(e.nome) + '</label>';
+      }).join('');
+    }
+    tipo.addEventListener('change', mostrar);
+    lista.addEventListener('change', function (ev) {
+      var c = ev.target; if (!c || c.type !== 'checkbox') return;
+      var i = ESCS[p].indexOf(c.value);
+      if (c.checked && i < 0) ESCS[p].push(c.value); else if (!c.checked && i >= 0) ESCS[p].splice(i, 1);
+      chips();
+    });
+    sel.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-rm]'); if (!b) return;
+      var i = ESCS[p].indexOf(b.dataset.rm); if (i >= 0) ESCS[p].splice(i, 1);
+      mostrar(); chips();
+    });
+    chips(true);
+    return { definir: function (l) { ESCS[p] = l.slice(); mostrar(); chips(true); } };
+  }
+
+  function ligarEscala(loc) {
+    var sel = $('s-aluno'); pickerAluno(sel); var form = $('form-esc'), alunoDoForm = '';
+    function chave() { return 'rascesc|' + S.usuario.email + '|' + alunoDoForm; }
+    function salvarRascunho(ev) {
+      if (ev && ev.target === sel) return;
+      if (!alunoDoForm) return;
+      var d = { data: $('s-data').value, escalas: ESCS['s-'].slice(), obs: $('s-obs').value, t: Date.now() };
+      try { if (!d.escalas.length && !d.obs) localStorage.removeItem(chave()); else localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+    var E = ligarEscalas('s-', [], salvarRascunho);
+    function limpar() { E.definir([]); $('s-obs').value = ''; $('s-tipo').value = ''; $('s-lista').hidden = true; }
+    sel.addEventListener('change', function () {
+      alunoDoForm = sel.value; limpar();
+      var box = $('s-sugestao'); box.hidden = true;
+      if (!alunoDoForm) return;
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem(chave()) || 'null'); if (d && Date.now() - d.t > 14 * 24 * 3600 * 1000) d = null; } catch (e) {}
+      if (!d) return;
+      $('s-data').value = d.data || $('s-data').value; atualizarData('s-data');
+      $('s-obs').value = d.obs || ''; E.definir(d.escalas);
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido para este aluno e não enviou.<br><button type="button" id="s-desc">Descartar rascunho</button>';
+      $('s-desc').addEventListener('click', function () { try { localStorage.removeItem(chave()); } catch (e) {} limpar(); box.hidden = true; });
+    });
+    form.addEventListener('input', salvarRascunho);
+    form.addEventListener('change', salvarRascunho);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('s-erro'); erro.hidden = true;
+      if (!sel.value) { erro.textContent = 'Selecione o aluno.'; erro.hidden = false; return; }
+      var d = { id_membro: sel.value, data: $('s-data').value, escalas: ESCS['s-'].slice(), obs: $('s-obs').value };
+      var b = $('s-btn'); b.disabled = true; b.textContent = 'Enviando…';
+      chamar('apiSalvarEscala', S.token, d).then(function () {
+        try { localStorage.removeItem(chave()); } catch (e2) {}
+        toast('Escala(s) registrada(s).');
+        var data = d.data;
+        return carregar().then(function () { if ($('s-data')) { $('s-data').value = data; atualizarData('s-data'); } });
+      }).catch(function (e3) { erro.textContent = e3.message; erro.hidden = false; b.disabled = false; b.textContent = 'Enviar Escala(s)'; });
+    });
+  }
+
+  function editarEscala(r) {
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar escalas</h1><div class="muted">' + esc(titulo(r.aluno)) + '</div>' +
+      escalasCampos('e-', { data: brParaISO(r.data), obs: r.obs }) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    ligarEscalas('e-', r.escalas);
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('e-erro'); erro.hidden = true;
+      var d = { id_registro: r.id, id_membro: r.id_membro, data: $('e-data').value, escalas: ESCS['e-'].slice(), obs: $('e-obs').value };
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarEscala', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e2) { erro.textContent = e2.message; erro.hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  // ---------- Provas (MSA) ----------
+  function alunosDoMsa(loc) {
+    return (loc.msaAlunos || []).slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+  }
+  function provaCampos(p, v) {
+    v = v || {};
+    return '' +
+      '<label for="' + p + 'data">Data</label>' +
+      '<div class="data-campo"><div class="data-txt" id="' + p + 'data-txt" aria-hidden="true">' + esc(fmtData(v.data || hoje())) + '</div>' +
+      '<input id="' + p + 'data" type="date" value="' + esc(v.data || hoje()) + '" required></div>' +
+      fasesCampos(p, v) +
+      '<label for="' + p + 'nota">Nota</label><input id="' + p + 'nota" type="text" inputmode="decimal" maxlength="6" placeholder="Ex.: 7,50 ou 10" value="' + esc(v.nota) + '" autocomplete="off">' +
+      '<label for="' + p + 'obs">Observações <span class="muted">(opcional)</span></label>' +
+      '<textarea id="' + p + 'obs" maxlength="500">' + esc(v.obs) + '</textarea>';
+  }
+  function ligarNota(p) {
+    var n = $(p + 'nota');
+    n.addEventListener('input', function () {
+      var v = n.value.replace(/[^0-9,.]/g, ''), i = v.search(/[,.]/);
+      if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/[,.]/g, '');
+      n.value = v;
+    });
+  }
+  function lerProva(p) {
+    return { data: $(p + 'data').value, fase_de: $(p + 'fd2').value, fase_ate: $(p + 'fa2').value, nota: $(p + 'nota').value, obs: $(p + 'obs').value };
+  }
+  function ligarProva(loc) {
+    var sel = $('v-aluno'); pickerAluno(sel); var form = $('form-prova'), alunoDoForm = '';
+    function chave() { return 'rascprova|' + S.usuario.email + '|' + alunoDoForm; }
+    function salvarRascunho(ev) {
+      if (ev && ev.target === sel) return;
+      if (!alunoDoForm) return;
+      var d = lerProva('v-'); d.t = Date.now();
+      var vazio = !d.fase_de && !d.fase_ate && !d.nota && !d.obs;
+      try { if (vazio) localStorage.removeItem(chave()); else localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+    function limpar() { ['v-fd1', 'v-fa1', 'v-nota', 'v-obs'].forEach(function (i) { $(i).value = ''; }); montarSubs('v-'); }
+    ligarFases('v-'); ligarNota('v-');
+    sel.addEventListener('change', function () {
+      alunoDoForm = sel.value; limpar();
+      var box = $('v-sugestao'); box.hidden = true;
+      if (!alunoDoForm) return;
+      var d = null;
+      try { d = JSON.parse(localStorage.getItem(chave()) || 'null'); if (d && Date.now() - d.t > 14 * 24 * 3600 * 1000) d = null; } catch (e) {}
+      if (!d) return;
+      $('v-data').value = d.data || $('v-data').value; atualizarData('v-data');
+      setFases('v-', d.fase_de, d.fase_ate); $('v-nota').value = d.nota; $('v-obs').value = d.obs;
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido para este aluno e não enviou.<br><button type="button" id="v-desc">Descartar rascunho</button>';
+      $('v-desc').addEventListener('click', function () { try { localStorage.removeItem(chave()); } catch (e) {} limpar(); box.hidden = true; });
+    });
+    form.addEventListener('input', salvarRascunho);
+    form.addEventListener('change', salvarRascunho);
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('v-erro'); erro.hidden = true;
+      if (!sel.value) { erro.textContent = 'Selecione o aluno.'; erro.hidden = false; return; }
+      var d = lerProva('v-'); d.id_membro = sel.value;
+      var b = $('v-btn'); b.disabled = true; b.textContent = 'Enviando…';
+      chamar('apiSalvarProva', S.token, d).then(function () {
+        try { localStorage.removeItem(chave()); } catch (e2) {}
+        toast('Prova registrada.');
+        var data = d.data;
+        return carregar().then(function () { if ($('v-data')) { $('v-data').value = data; atualizarData('v-data'); } });
+      }).catch(function (e3) { erro.textContent = e3.message; erro.hidden = false; b.disabled = false; b.textContent = 'Enviar Prova'; });
+    });
+  }
+  function editarProva(r) {
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar prova</h1><div class="muted">' + esc(titulo(r.aluno)) + '</div>' +
+      provaCampos('e-', { data: brParaISO(r.data), fase_de: r.fase_de, fase_ate: r.fase_ate, nota: r.nota, obs: r.obs }) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    ligarFases('e-', r.fase_de, r.fase_ate); ligarNota('e-');
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var d = lerProva('e-'); d.id_registro = r.id; d.id_membro = r.id_membro;
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarProva', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e2) { $('e-erro').textContent = e2.message; $('e-erro').hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  // alunos presentes no MSA numa data (aulas de grupo antigas, sem lista de alunos, valem para todos eles)
+  function presentesMsaDia(loc, br) {
+    var ids = [];
+    (S.presMsa || []).forEach(function (p) { if (p.congregacao === loc.chave && p.data === br) p.ids.forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); });
+    return ids;
+  }
+  function editarMsa(r) {
+    var loc = localAtual();
+    var inicial = r.presentes.length ? r.presentes : presentesMsaDia(loc, r.data);
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar aula de grupo</h1><div class="muted">' + esc(r.data) + '</div>' +
+      presencaCampos('eg-', 'Presença · Alunos da aula') +
+      '<div class="muted" style="margin-top:10px">Conteúdo opcional: em branco = só presença.</div>' +
+      msaCampos('e-', { data: brParaISO(r.data), fase_de: r.fase_de, fase_ate: r.fase_ate, p1: r.p1, p2: r.p2, l1: r.l1, l2: r.l2, claves: r.claves, obs: r.obs }, true, false) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    ligarFases('e-', r.fase_de, r.fase_ate);
+    ligarPresenca('eg-', { alunos: alunosMsaPres(loc) }, inicial);
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var d = lerMsa('e-'); d.id_registro = r.id; d.congregacao = r.congregacao; d.alunos = (PRES['eg-'] || []).slice();
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvarMsa', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e) { $('e-erro').textContent = e.message; $('e-erro').hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  function alunoPorId(loc, id) { return loc.alunos.filter(function (a) { return a.id === id; })[0]; }
+
+  // ---------- Método: presença + lição ----------
+  function dataBRdeISO(iso) { return String(iso || '').split('-').reverse().join('/'); }
+  // presença já salva (e ainda não enviada) desta congregação numa data
+  function presentesSalvos(loc, iso) {
+    var br = dataBRdeISO(iso), ids = [];
+    S.registros.forEach(function (r) {
+      if (r.tipo === 'presenca' && r.congregacao === loc.chave && r.data === br) r.presentes.forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); });
+    });
+    return ids;
+  }
+  function alunosComTurma(loc) {   // (nome antigo) todos os alunos do Método, com ou sem turma
+    var nomeTurma = {}; loc.turmas.forEach(function (t) { nomeTurma[t.id] = titulo(t.curso); });
+    return loc.alunos.map(function (a) {
+      return { id: a.id, nome: a.nome, rotulo: titulo(a.nome) + (nomeTurma[a.id_turma] ? ' · ' + nomeTurma[a.id_turma] : '') };
+    });
+  }
+  // Alunos que podem receber lição na data: só quem está presente.
+  function opcoesMetodo(loc, iso) {
+    var pres = presentesSalvos(loc, iso), grupos = {}, sem = [];
+    loc.alunos.forEach(function (a) {
+      if (pres.indexOf(a.id) < 0 || !a.metodos.length) return;   // sem método cadastrado para o instrumento: não recebe lição de Método
+      if (!a.id_turma) sem.push(a);
+      else (grupos[a.id_turma] = grupos[a.id_turma] || []).push(a);
+    });
+    function op(a) { return '<option value="' + esc(a.id) + '">' + esc(titulo(a.nome)) + '</option>'; }
+    return '<option value="">Selecione o aluno</option>' + loc.turmas.map(function (t) {
+      var l = grupos[t.id] || [];
+      return l.length ? '<optgroup label="' + esc(titulo(t.curso) + ' · ' + titulo(t.nome)) + '">' + l.map(op).join('') + '</optgroup>' : '';
+    }).join('') + (sem.length ? '<optgroup label="Sem turma">' + sem.map(op).join('') + '</optgroup>' : '');
+  }
+  function presencaFormHtml(p, formId, semLista) {
+    return '<div id="' + formId + '" class="pres-box"><div class="pres-tit">Presença</div>' +
+      (semLista ? '' : '<div class="dica" style="margin-top:6px">Clique em Registrar presença e marque todos os alunos que vieram à aula, mesmo que algum não vá passar lição.</div>') +
+      '<label for="' + p + 'data">Data da aula</label>' +
+      '<div class="data-campo"><div class="data-txt" id="' + p + 'data-txt" aria-hidden="true">' + esc(fmtData(hoje())) + '</div>' +
+      '<input id="' + p + 'data" type="date" value="' + esc(hoje()) + '" required></div>' +
+      (semLista ? '' : presencaCampos(p, '', true, true) + '<div class="muted" id="' + p + 'status" style="min-height:1.3em;margin-top:4px"></div>' +
+        '<div id="' + p + 'erro" class="aviso" hidden></div>') +
+      '</div>';
+  }
+
+  // Salva a presença; se alguém sai e já tem lição, avisa que a lição também será removida e pede confirmação.
+  function salvarPresencaUI(fn, payload) {
+    return chamar(fn, S.token, payload).then(function (res) {
+      if (!(res && res.conflito)) return res;
+      return confirmarRemocao(res.conflito).then(function (sim) {
+        if (!sim) return null;
+        payload.confirmar = true;
+        return chamar(fn, S.token, payload);
+      });
+    });
+  }
+  function confirmarRemocao(conflito) {
+    return new Promise(function (resolve) {
+      $('modal').innerHTML = '<div class="card"><h1>Remover também as lições?</h1>' +
+        '<p>Não é possível lançar lição para aluno sem presença na aula. Se continuar, a lição de ' +
+        conflito.map(function (c) { return '<strong>' + esc(titulo(c.aluno)) + '</strong>' + (c.tipo ? ' (' + esc(c.tipo) + ')' : ''); }).join(', ') +
+        ' também será removida.</p>' +
+        '<div class="linha-btn"><button type="button" id="c-nao">Cancelar</button><button type="button" class="perigo" id="c-sim">Remover</button></div></div>';
+      $('modal').hidden = false;
+      $('c-nao').addEventListener('click', function () { fechar(); resolve(false); });
+      $('c-sim').addEventListener('click', function () { fechar(); resolve(true); });
+    });
+  }
+
+  // Presença que salva sozinha a cada marcação. p: prefixo; T: { alunos }; salvos(iso): ids já salvos;
+  // fn/extra: API e campos fixos; aoData(iso): avisa a tela que a data da aula mudou.
+  function ligarPresencaForm(p, T, salvos, fn, extra, aoData, travaFn) {
+    if (!$(p + 'data')) return;
+    var P = null;
+    function status(t) { var e = $(p + 'status'); if (e) e.textContent = t; }
+    // alinha a tela com o que está salvo (data escolhida) e aplica o bloqueio depois da 1ª lição
+    function estado() {
+      if (!P) return;
+      var iso = $(p + 'data').value;
+      if (!P.aberto()) P.definir(salvos(iso), T);
+      P.bloquear(travaFn && travaFn(iso) ? 'Já há lição lançada nesta aula. Para alterar os alunos presentes, use a aba Envios Pendentes.' : '');
+    }
+    function salvar(ids) {
+      var data = $(p + 'data').value, er = $(p + 'erro');
+      if (er) er.hidden = true;
+      if (!ids.length && !salvos(data).length) return Promise.resolve(true);   // nada salvo e nada marcado
+      status('Salvando…');
+      return salvarPresencaUI(fn, Object.assign({ data: data, presentes: ids }, extra)).then(function (res) {
+        if (!res) { status(''); return false; }                                  // cancelou a remoção: a lista continua aberta
+        return atualizarRegistros().then(function () {
+          status(!ids.length ? 'Presença removida.' : res.removidas ? '✓ Presença salva. Lição(ões) removida(s): ' + res.removidas + '.' : '✓ Presença salva');
+          return true;
+        });
+      }).catch(function (e) {
+        if (er) { er.textContent = e.message; er.hidden = false; }
+        status(''); return false;
+      });
+    }
+    if (T) {
+      P = ligarPresenca(p, T, salvos($(p + 'data').value), null, salvar);
+      S.aoAtualizarPres = estado;
+      estado();
+    }
+    $(p + 'data').addEventListener('change', function () {
+      var iso = $(p + 'data').value;
+      if (P) { status(''); P.definir(salvos(iso), T); estado(); }
+      if (aoData) aoData(iso);
+    });
+    if (aoData) aoData($(p + 'data').value);
+  }
+  function ligarPresencaMetodo(loc) {
+    var com = alunosComTurma(loc);
+    // depois que a 1ª lição do Método da aula é lançada, a presença só muda em Envios Pendentes
+    function temLicao(iso) {
+      var br = dataBRdeISO(iso);
+      return S.registros.some(function (r) { return r.tipo === 'metodo' && r.congregacao === loc.chave && r.data === br; });
+    }
+    ligarPresencaForm('pr-', com.length ? { alunos: com } : null, function (iso) { return presentesSalvos(loc, iso); }, 'apiSalvarPresenca', { congregacao: loc.chave }, function (iso) {
+      if ($('f-data')) { $('f-data').value = iso; $('f-data').dispatchEvent(new Event('change')); }
+    }, temLicao);
+  }
+
+  // ---------- MSA: presença -> grupo ou individual (sem escolha de turma) ----------
+  function presentesSalvosMsa(loc, iso) {
+    var br = dataBRdeISO(iso), ids = [];
+    S.registros.forEach(function (r) {
+      if (r.tipo === 'presenca_msa' && r.congregacao === loc.chave && r.data === br) r.presentes.forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); });
+    });
+    return ids;
+  }
+  function alunosMsaPres(loc) {
+    return (loc.msaAlunos || []).map(function (a) { return { id: a.id, nome: a.nome }; });
+  }
+  // alunos que podem receber lição individual: os presentes na data da aula
+  function opcoesMsaInd(loc, iso) {
+    return '<option value="">Selecione o aluno</option>' + alunosDoMsa(loc).map(function (a) {
+      return '<option value="' + esc(a.id) + '">' + esc(titulo(a.nome)) + '</option>'; }).join('');
+  }
+  function ligarMsaTela(loc) {
+    if ($('form-msa')) ligarMsa(loc);
+    if ($('form-ind')) ligarInd(loc);
+  }
+
+  function ligarForm(loc) {
+    var selA = $('f-aluno'), selM = $('f-metodo'); pickerAluno(selA);
+    function metodosDe(a) {
+      selM.disabled = !a;
+      if (!a) { selM.innerHTML = '<option value="">Escolha o aluno primeiro</option>'; return; }
+      selM.innerHTML = (a.metodos.length > 1 ? '<option value="">Selecione o método</option>' : '') +
+        a.metodos.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(titulo(m.nome)) + '</option>'; }).join('');
+      if (a.metodos.length === 1) selM.value = a.metodos[0].id;
+    }
+    // Rascunho: o que foi digitado e não enviado fica guardado neste navegador.
+    // Ao escolher o aluno de novo, o formulário volta preenchido.
+    var alunoDoForm = ''; // aluno a quem os campos pertencem agora
+    function chaveRascunho() { return 'rasc|' + S.usuario.email + '|' + alunoDoForm; }
+    function salvarRascunho(ev) {
+      if (ev && ev.target === selA) return; // trocar de aluno não é digitar: o select dispara "input" antes do "change"
+      if (!alunoDoForm) return;
+      var d = { metodo: selM.value, p1: $('f-p1').value, p2: $('f-p2').value,
+                l1: $('f-l1').value, l2: $('f-l2').value, obs: $('f-obs').value, t: Date.now() };
+      var vazio = !d.p1 && !d.p2 && !d.l1 && !d.l2 && !d.obs;
+      try { if (vazio) localStorage.removeItem(chaveRascunho()); else localStorage.setItem(chaveRascunho(), JSON.stringify(d)); } catch (e) {}
+    }
+    function lerRascunho() {
+      try {
+        var d = JSON.parse(localStorage.getItem(chaveRascunho()) || 'null');
+        if (d && Date.now() - d.t < 14 * 24 * 3600 * 1000) return d;
+      } catch (e) {}
+      return null;
+    }
+    function limparCampos() { ['f-p1', 'f-p2', 'f-l1', 'f-l2', 'f-obs'].forEach(function (i) { $(i).value = ''; }); }
+    function aplicarRascunho() {
+      var box = $('sugestao'), d = lerRascunho();
+      if (!d) { box.hidden = true; return; }
+      if (d.metodo && Array.prototype.some.call(selM.options, function (o) { return o.value === d.metodo; })) selM.value = d.metodo;
+      $('f-p1').value = d.p1; $('f-p2').value = d.p2; $('f-l1').value = d.l1; $('f-l2').value = d.l2; $('f-obs').value = d.obs;
+      box.hidden = false;
+      box.innerHTML = 'Recuperei o que você tinha preenchido para este aluno e não enviou. ' +
+        '<br><button type="button" id="btn-desc">Descartar rascunho</button>';
+      $('btn-desc').addEventListener('click', function () {
+        try { localStorage.removeItem(chaveRascunho()); } catch (e) {}
+        limparCampos(); box.hidden = true;
+      });
+    }
+    // alunos com turma só aparecem se estiverem presentes na data da lição
+    function refazerAlunos() {
+      var iso = $('f-data').value, atual = selA.value;
+      selA.innerHTML = opcoesMetodo(loc, iso);
+      if (atual && Array.prototype.some.call(selA.options, function (o) { return o.value === atual; })) selA.value = atual;
+      else if (atual) { selA.value = ''; alunoDoForm = ''; metodosDe(null); limparCampos(); $('sugestao').hidden = true; }
+      var pres = presentesSalvos(loc, iso), fora = loc.alunos.filter(function (a) { return pres.indexOf(a.id) < 0; }).length;
+      var semMet = loc.alunos.filter(function (a) { return pres.indexOf(a.id) >= 0 && !a.metodos.length; });
+      var d = $('f-dica'); d.hidden = !fora && !semMet.length;
+      d.textContent = (fora ? fora + ' aluno(s) sem presença em ' + dataBRdeISO(iso) + ' não aparecem aqui. Marque a presença acima.' : '') +
+        (semMet.length ? (fora ? ' ' : '') + 'Sem método cadastrado para o instrumento: ' + semMet.map(function (a) { return titulo(a.nome); }).join(', ') + '.' : '');
+    }
+    S.aoAtualizar = refazerAlunos;
+    $('f-data').addEventListener('change', refazerAlunos);
+    refazerAlunos();
+    selA.addEventListener('change', function () {
+      alunoDoForm = selA.value;
+      metodosDe(alunoPorId(loc, selA.value));
+      limparCampos(); $('sugestao').hidden = true;
+      if (alunoDoForm) aplicarRascunho();
+    });
+    $('form-reg').addEventListener('input', salvarRascunho);
+    $('form-reg').addEventListener('change', salvarRascunho);
+
+    $('form-reg').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var erro = $('f-erro'); erro.hidden = true;
+      if (!selA.value) { erro.textContent = 'Selecione o aluno.'; erro.hidden = false; return; }
+      if (!selM.value) { erro.textContent = 'Selecione o método.'; erro.hidden = false; return; }
+      var dados = lerCampos('f-'); dados.id_membro = selA.value; dados.id_material = selM.value;
+      var b = $('f-btn'); b.disabled = true; b.textContent = 'Enviando…';
+      chamar('apiSalvar', S.token, dados).then(function () {
+        try { localStorage.removeItem(chaveRascunho()); } catch (e) {}
+        toast('Lição registrada.');
+        selA.value = ''; alunoDoForm = ''; metodosDe(null); limparCampos(); $('sugestao').hidden = true;
+        b.disabled = false; b.textContent = 'Enviar Lição';
+        return atualizarRegistros();
+      }).catch(function (e) {
+        erro.textContent = e.message; erro.hidden = false;
+        b.disabled = false; b.textContent = 'Enviar Lição';
+      });
+    });
+  }
+
+  // ---------- visualizar ----------
+  function renderVer(loc) {
+    var todos = S.registros.filter(function (r) { return r.congregacao === loc.chave; });
+    if (!todos.length) {
+      $('conteudo').innerHTML = '<div class="card vazio">Nenhum registro aguardando envio ao SAM.</div>';
+      return;
+    }
+    var AULA = AULA_TIPOS;
+    var aulas = todos.filter(function (r) { return AULA.indexOf(r.tipo) >= 0; });
+    var lista = todos.filter(function (r) { return AULA.indexOf(r.tipo) < 0; });
+    var datas = []; aulas.forEach(function (r) { if (datas.indexOf(r.data) < 0) datas.push(r.data); });
+    $('conteudo').innerHTML = '<p class="muted" style="margin:0 0 10px">Registros ainda não enviados ao SAM.</p>' +
+      datas.map(function (d) { return cartaoAula(loc, d, aulas.filter(function (r) { return r.data === d; })); }).join('') + lista.map(function (r) {
+      if (r.tipo === 'presenca') {
+        var nomes = r.presentes.map(function (i) { var a = alunoPorId(loc, i); return a ? titulo(a.nome) : i; });
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">Presença</span>' + esc(r.data) + ' · ' + r.presentes.length + ' presente(s)</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">' + esc(nomes.join(', ')) + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      if (r.tipo === 'prova') {
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">Prova MSA</span>' + esc(titulo(r.aluno)) + '</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">Data ' + esc(r.data) + ' · Fases ' + esc(r.fase_de) + ' a ' + esc(r.fase_ate) + '<br>Nota ' + esc(r.nota) + (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      if (r.tipo === 'escala') {
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">Escalas</span>' + esc(titulo(r.aluno)) + '</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">Data ' + esc(r.data) + '<br>' + esc(nomesEscalas(r.escalas)) + (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      if (r.tipo === 'hino') {
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">Hinos</span>' + esc(titulo(r.aluno)) + '</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">Data ' + esc(r.data) + '<br>' + esc(textoHinos(r.hinos)) + (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      if (r.tipo === 'msa_ind') {
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">MSA · Individual</span>' + esc(titulo(r.aluno)) + '</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">Data ' + esc(r.data) + ' · Fases ' + esc(r.fase_de) + ' a ' + esc(r.fase_ate) + '<br>Pág. ' + esc(r.p1) + '–' + esc(r.p2) +
+          (r.l1 ? ' · Lição ' + esc(r.l1) + '–' + esc(r.l2) : '') + (r.claves.length ? ' · Clave ' + esc(r.claves.join(', ')) : '') +
+          (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      if (r.tipo === 'msa') {
+        return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+          '<div class="linha1"><strong><span class="tag">MSA</span>Aula em grupo</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+          '<p class="det">Data ' + esc(r.data) + ' · Fases ' + esc(r.fase_de) + ' a ' + esc(r.fase_ate) + '<br>Pág. ' + esc(r.p1) + '–' + esc(r.p2) +
+          (r.l1 ? ' · Lição ' + esc(r.l1) + '–' + esc(r.l2) : '') + (r.claves.length ? ' · Clave ' + esc(r.claves.join(', ')) : '') +
+          '<br>Presentes (' + r.presentes.length + '): ' + esc(titulo(r.aluno)) + (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+          (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+          '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+      }
+      return '<div class="card reg" data-id="' + esc(r.id) + '">' +
+        '<div class="linha1"><strong>' + esc(titulo(r.aluno)) + '</strong><span class="badge ' + esc(r.status) + '">' + (r.status === 'erro' ? 'Erro no envio' : 'Pendente') + '</span></div>' +
+        '<p class="det">' + esc(titulo(r.metodo)) + '<br>Data ' + esc(r.data) + ' · Pág. ' + esc(r.p1) + '–' + esc(r.p2) + ' · Lição ' + esc(r.l1) + '–' + esc(r.l2) +
+        (r.obs ? '<br>Obs.: ' + esc(r.obs) : '') + '</p>' +
+        (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') +
+        '<div class="acoes"><button type="button" data-ed="' + esc(r.id) + '">Editar</button><button type="button" class="perigo" data-ex="' + esc(r.id) + '">Excluir</button></div></div>';
+    }).join('');
+    ligarCartoes();
+    $('conteudo').querySelectorAll('[data-ed]').forEach(function (b) { b.addEventListener('click', function () { editar(b.dataset.ed); }); });
+    $('conteudo').querySelectorAll('[data-ex]').forEach(function (b) { b.addEventListener('click', function () { confirmarExcluir(b.dataset.ex); }); });
+  }
+
+  // ---------- cartão da aula (um por data): presença, MSA e Método ----------
+  function nomeAluno(loc, id) {
+    var a = alunoPorId(loc, id), ach = null;
+    if (a) return titulo(a.nome);
+    (loc.msaAlunos || []).forEach(function (x) { if (x.id === id) ach = x; });
+    return ach ? titulo(ach.nome) : id;
+  }
+  // item selecionável (uma escolha por aula): editar/excluir ficam no fim do cartão
+  function itemAula(corpo, r, ed, ex, aula) {
+    var sel = (ed || ex) ? '<label class="sel"><input type="checkbox" name="sel-' + esc(aula) + '" value="' + esc(r.id) + '" aria-label="Selecionar"><div>' + corpo + '</div></label>' : corpo;
+    return '<div class="item">' + sel +
+      (r.status === 'erro' && r.retorno ? '<div class="erro-msg">' + esc(r.retorno) + '</div>' : '') + '</div>';
+  }
+  function instr(r) { return '<div class="instr-card"><strong>Instrutor:</strong> ' + esc(titulo(r.instrutor || '')) + '</div>'; }
+  var OBS_ = '<br><strong>Observações:</strong> ';
+  function txtMsa(r) {
+    if (!r.fase_de && !r.fase_ate && !r.p1 && !r.p2) return '<strong>Conteúdo:</strong> Sem conteúdo' + (r.obs ? OBS_ + esc(r.obs) : '');
+    return '<strong>Fases:</strong> ' + esc(r.fase_de) + ' a ' + esc(r.fase_ate) + '<br><strong>Páginas:</strong> ' + esc(r.p1) + '–' + esc(r.p2) +
+      (r.l1 ? '<br><strong>Lições:</strong> ' + esc(r.l1) + '–' + esc(r.l2) : '') + (r.claves.length ? '<br><strong>Claves:</strong> ' + esc(r.claves.join(', ')) : '') +
+      (r.obs ? OBS_ + esc(r.obs) : '');
+  }
+  // hinos do cartão: uma linha por hino, com as vozes juntas (P-23 e A-23 viram "Hino: 23 – Voz: Principal e Alternativa")
+  function listaHinosCartao(l) {
+    var ordem = [], vozes = {};
+    (l || []).forEach(function (x) {
+      var p = x.split('-'), v = p[0] === 'P' ? 'Principal' : 'Alternativa';
+      if (!vozes[p[1]]) { vozes[p[1]] = []; ordem.push(p[1]); }
+      if (vozes[p[1]].indexOf(v) < 0) vozes[p[1]].push(v);
+    });
+    return '<ol class="hinos-cartao">' + ordem.map(function (n) {
+      var v = vozes[n].sort(function (a, b) { return a === 'Principal' ? -1 : b === 'Principal' ? 1 : 0; });
+      return '<li><strong>Hino:</strong> ' + esc(n) + ' – Voz: ' + v.join(' e ') + '</li>';
+    }).join('') + '</ol>';
+  }
+  // "primeiro e último nome"; se dois ficarem iguais, desempata por: nome completo, depois instrumento, depois turma (se nada resolver, fica igual)
+  function nomesCurtos(loc, ids) {
+    var infos = ids.map(function (id) {
+      var x = alunoPorId(loc, id);
+      if (!x) (loc.msaAlunos || []).forEach(function (m) { if (m.id === id) x = m; });
+      var full = x ? titulo(x.nome) : String(id), p = full.split(/\s+/).filter(Boolean);
+      var t = x && x.id_turma ? (loc.turmas && loc.turmas[x.id_turma]) || (loc.msa || []).filter(function (m) { return m.id === x.id_turma; })[0] : null;
+      var curto = p.length > 2 ? p[0] + ' ' + p[p.length - 1] : full;
+      return { curto: curto, full: full, inst: x && x.instrumento ? titulo(x.instrumento) : '', turma: t && t.nome ? t.nome : '', out: curto };
+    });
+    var grupos = {};
+    infos.forEach(function (i) { (grupos[i.curto] = grupos[i.curto] || []).push(i); });
+    var niveis = [
+      function (i) { return i.full; },
+      function (i) { return i.full + (i.inst ? ' (' + i.inst + ')' : ''); },
+      function (i) { return i.full + (i.inst || i.turma ? ' (' + [i.inst, i.turma].filter(Boolean).join(', ') + ')' : ''); }
+    ];
+    Object.keys(grupos).forEach(function (k) {
+      var pend = grupos[k];
+      if (pend.length < 2) return;
+      niveis.forEach(function (f) {
+        if (pend.length < 2) return;
+        var cont = {};
+        pend.forEach(function (i) { var l = f(i); cont[l] = (cont[l] || 0) + 1; });
+        pend = pend.filter(function (i) { var l = f(i); if (cont[l] === 1) { i.out = l; return false; } return true; });
+      });
+    });
+    return infos.map(function (i) { return i.out; });
+  }
+  function blocoPresentes(loc, ids) {
+    return '<div class="pres-card"><div><strong>Presentes:</strong> ' + esc(nomesCurtos(loc, ids).join(', ')) + '</div><div class="pres-sep"></div>' +
+      '<div class="pres-total">' + ids.length + (ids.length === 1 ? ' Aluno Presente' : ' Alunos Presentes') + '</div></div>';
+  }
+  function cartaoAula(loc, data, recs) {
+    var A = data;
+    var presM = recs.filter(function (r) { return r.tipo === 'presenca'; });
+    var grupo = recs.filter(function (r) { return r.tipo === 'msa'; });
+    var inds = recs.filter(function (r) { return r.tipo === 'msa_ind'; });
+    var met = recs.filter(function (r) { return r.tipo === 'metodo'; }).sort(function (a, b) { return a.aluno.localeCompare(b.aluno, 'pt-BR'); });
+    var hin = recs.filter(function (r) { return r.tipo === 'hino'; }).sort(function (a, b) { return a.aluno.localeCompare(b.aluno, 'pt-BR'); });
+    var esc2 = recs.filter(function (r) { return r.tipo === 'escala'; }).sort(function (a, b) { return a.aluno.localeCompare(b.aluno, 'pt-BR'); });
+    var prv = recs.filter(function (r) { return r.tipo === 'prova'; }).sort(function (a, b) { return a.aluno.localeCompare(b.aluno, 'pt-BR'); });
+    var erro = recs.some(function (r) { return r.status === 'erro'; });
+    function lista(r) { return esc(r.presentes.map(function (i) { return nomeAluno(loc, i); }).join(', ')); }
+    var h = '<div class="card reg aula" data-aula="' + esc(data) + '"><div class="linha1"><strong>Aula · ' + esc(fmtData(brParaISO(data))) + '</strong>' +
+      '<span class="badge ' + (erro ? 'erro' : 'pendente') + '">' + (erro ? 'Erro no envio' : 'Pendente') + '</span></div>';
+    grupo.forEach(function (r) {
+      var quem = r.presentes.length ? r.presentes : presentesMsaDia(loc, r.data);
+      h += '<h3>Aula em Grupo – MSA</h3>' + itemAula(blocoPresentes(loc, quem) + '<div class="cont-card"><div class="det">' + txtMsa(r) + '</div></div>' + instr(r), r, r.pode, r.pode, A);
+    });
+    var ant = grupo.length > 0;                                          // já houve seção antes? (linha divisória entre MSA, Método, Hinos, Escalas e Provas)
+    function divisoria() { var d = ant ? '<hr class="sec-div">' : ''; ant = true; return d; }
+    if (inds.length) {
+      ant = true;
+      h += '<h3>Lições Individuais – MSA</h3>' + inds.map(function (r) {
+        return itemAula('<div class="cont-card"><div><strong>' + esc(titulo(r.aluno)) + '</strong></div><div class="det">' + txtMsa(r) + '</div></div>' + instr(r), r, r.pode, r.pode, A); }).join('');
+    }
+    if (met.length || presM.length) {
+      h += divisoria() + '<h3>Lições Método</h3>' + presM.map(function (r) {
+        return itemAula(blocoPresentes(loc, r.presentes), r, r.pode, r.pode, A);
+      }).join('') + met.map(function (r) {
+        return itemAula('<div class="cont-card"><div><strong>' + esc(titulo(r.aluno)) + '</strong></div><div class="det"><strong>Lições:</strong> ' + esc(r.l1) + ' a ' + esc(r.l2) +
+          '<br><strong>Páginas:</strong> ' + esc(r.p1) + ' a ' + esc(r.p2) + '<br><strong>Método:</strong> ' + esc(titulo(r.metodo)) + (r.obs ? OBS_ + esc(r.obs) : '') + '</div></div>' + instr(r), r, r.pode, r.pode, A);
+      }).join('');
+    }
+    function obsTxt(r) { return r.obs ? OBS_ + esc(r.obs) : ''; }
+    if (hin.length) {
+      h += divisoria() + '<h3>Hinos</h3>' + hin.map(function (r) {
+        return itemAula('<div class="cont-card"><div><strong>' + esc(titulo(r.aluno)) + '</strong></div><div class="det"><strong>Hinos:</strong>' + listaHinosCartao(r.hinos) + (r.obs ? '<div><strong>Observações:</strong> ' + esc(r.obs) + '</div>' : '') + '</div></div>' + instr(r), r, r.pode, r.pode, A);
+      }).join('');
+    }
+    if (esc2.length) {
+      h += divisoria() + '<h3>Escalas</h3>' + esc2.map(function (r) {
+        return itemAula('<div class="cont-card"><div><strong>' + esc(titulo(r.aluno)) + '</strong></div><div class="det"><strong>Escala:</strong> ' + esc(nomesEscalas(r.escalas)) + obsTxt(r) + '</div></div>' + instr(r), r, r.pode, r.pode, A);
+      }).join('');
+    }
+    if (prv.length) {
+      h += divisoria() + '<h3>Provas</h3>' + prv.map(function (r) {
+        return itemAula('<div class="cont-card"><div><strong>' + esc(titulo(r.aluno)) + '</strong></div><div class="det"><strong>Fases:</strong> ' + esc(r.fase_de) + ' a ' + esc(r.fase_ate) + '<br><strong>Nota:</strong> ' + esc(r.nota) + obsTxt(r) + '</div></div>' + instr(r), r, r.pode, r.pode, A);
+      }).join('');
+    }
+    var podeAlgo = recs.some(function (r) { return r.pode; });
+    return h + '<div class="acoes-col">' +
+      '<div class="barra-sel" hidden><div class="dica-sel">Marque os itens: um para editar, vários para excluir.</div>' +
+      '<div class="linha-sel"><button type="button" data-atodos>Selecionar todos</button><button type="button" data-aed disabled>Editar</button></div>' +
+      '<div class="linha-sel" style="margin-top:8px"><button type="button" class="perigo" data-aex disabled>Excluir</button><button type="button" data-acancel>Cancelar</button></div></div>' +
+      '<button type="button" data-asel>Selecionar</button>' +
+      (perm('alterar_data') ? '<button type="button" data-adata>Alterar data</button>' : '') +
+      (perm('simular_envio') ? '<button type="button" data-asim>Simular Teste</button>' : '') +
+      (perm('enviar_sam') ? '<button type="button" class="primario" data-areg>Registrar no SAM</button>' : '') + '</div></div>';
+  }
+  function ligarCartoes() {
+    var loc = localAtual();
+    $('conteudo').querySelectorAll('.aula').forEach(function (c) {
+      var ed = c.querySelector('[data-aed]'), ex = c.querySelector('[data-aex]');
+      var todos = c.querySelector('[data-atodos]'), bsel = c.querySelector('[data-asel]'), canc = c.querySelector('[data-acancel]'), barra = c.querySelector('.barra-sel');
+      var data = c.getAttribute('data-aula');
+      function marcados() { return Array.prototype.map.call(c.querySelectorAll('label.sel input:checked'), function (x) { return x.value; }); }
+      function todosItens() { return c.querySelectorAll('label.sel input'); }
+      function atualiza() {
+        var n = marcados().length;
+        ed.disabled = n !== 1; ex.disabled = n < 1;
+        todos.textContent = n && n === todosItens().length ? 'Limpar seleção' : 'Selecionar todos';
+      }
+      function modo(on) {
+        c.classList.toggle('selecionando', on); barra.hidden = !on; if (bsel) bsel.hidden = on;
+        if (!on) Array.prototype.forEach.call(todosItens(), function (x) { x.checked = false; });
+        atualiza();
+      }
+      if (bsel) {
+        bsel.addEventListener('click', function () { if (!todosItens().length) { toast('Não há itens que você possa editar ou excluir nesta aula.'); return; } modo(true); });
+        canc.addEventListener('click', function () { modo(false); });
+        c.addEventListener('change', atualiza);
+        todos.addEventListener('click', function () {
+          var tudo = marcados().length === todosItens().length;
+          Array.prototype.forEach.call(todosItens(), function (x) { x.checked = !tudo; }); atualiza();
+        });
+        ed.addEventListener('click', function () { var m = marcados(); if (m.length === 1) editar(m[0]); });
+        ex.addEventListener('click', function () { var m = marcados(); if (m.length) confirmarExcluirVarios(m); });
+      }
+      var bd = c.querySelector('[data-adata]'), bs = c.querySelector('[data-asim]'), br = c.querySelector('[data-areg]');
+      if (bd) bd.addEventListener('click', function () { alterarDataAula(loc, data); });
+      if (bs) bs.addEventListener('click', function () { simularAula(loc, data, bs); });
+      if (br) br.addEventListener('click', function () { registrarAula(loc, data); });
+    });
+  }
+
+  function alterarDataAula(loc, data) {
+    $('modal').innerHTML = '<form class="card" id="form-dt" novalidate><h1>Alterar data da aula</h1>' +
+      '<p>Aula de <strong>' + esc(fmtData(brParaISO(data))) + '</strong>. Todos os registros pendentes desta aula (de todos os instrutores) vão para a nova data.</p>' +
+      '<label for="dt-nova">Nova data</label><input type="date" id="dt-nova" value="' + esc(brParaISO(data)) + '">' +
+      '<div id="dt-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="dt-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="dt-ok">Alterar</button></div></form>';
+    $('modal').hidden = false;
+    $('dt-cancelar').addEventListener('click', fechar);
+    $('form-dt').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var b = $('dt-ok'); b.disabled = true; b.textContent = 'Alterando…';
+      chamar('apiAlterarDataAula', S.token, { congregacao: loc.chave, data: data, nova_data: $('dt-nova').value }).then(function (res) {
+        if (res.avisos && res.avisos.length) {
+          $('modal').innerHTML = '<div class="card"><h1>Data alterada</h1><p>' + res.movidos + ' registro(s) movido(s). Atenção:</p><ul>' +
+            res.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul><div class="linha-btn"><button type="button" class="primario" style="margin:0" id="dt-fim">Entendi</button></div></div>';
+          $('dt-fim').addEventListener('click', fechar);
+        } else { fechar(); toast('Data da aula alterada.'); }
+        return carregar();
+      }).catch(function (e) { $('dt-erro').textContent = e.message; $('dt-erro').hidden = false; b.disabled = false; b.textContent = 'Alterar'; });
+    });
+  }
+
+  function simularAula(loc, data, btn) {
+    btn.disabled = true; var t0 = btn.textContent; btn.textContent = 'Simulando…';
+    chamar('apiSimularAula', S.token, { congregacao: loc.chave, data: data }).then(function (res) {
+      var ic = { ok: '✓', aviso: '!', erro: '✗' };
+      $('modal').innerHTML = '<div class="card"><h1>' + (res.positivo ? '✓ Simulação positiva' : '✗ Simulação negativa') + '</h1>' +
+        '<p>' + esc(res.resumo) + ' <span class="muted">Nada foi enviado ao SAM.</span></p>' +
+        '<ul class="sim">' + res.linhas.map(function (l) { return '<li class="sim-' + l.nivel + '"><b>' + ic[l.nivel] + '</b> ' + esc(l.texto) + '</li>'; }).join('') + '</ul>' +
+        '<div class="linha-btn"><button type="button" class="primario" style="margin:0" id="sim-fim">Fechar</button></div></div>';
+      $('modal').hidden = false; $('sim-fim').addEventListener('click', fechar);
+    }).catch(function (e) { toast(e.message); })
+      .then(function () { btn.disabled = false; btn.textContent = t0; });
+  }
+
+  function registrarAula(loc, data) {
+    $('modal').innerHTML = '<div class="card"><h1>Registrar no SAM</h1>' +
+      '<p>Tem certeza que deseja registrar esta aula completa no SAM? Após o envio, para editar, é necessário que acesse o SAM.</p>' +
+      '<div id="rg-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="rg-nao">Cancelar</button><button type="button" class="primario" style="margin:0" id="rg-sim">Registrar</button></div></div>';
+    $('modal').hidden = false;
+    $('rg-nao').addEventListener('click', fechar);
+    $('rg-sim').addEventListener('click', function () {
+      var b = $('rg-sim'); b.disabled = true; b.textContent = 'Enviando ao SAM…'; $('rg-nao').disabled = true;
+      chamar('apiRegistrarAula', S.token, { congregacao: loc.chave, data: data }).then(function (res) {
+        var rest = res.restantes || [];
+        $('modal').innerHTML = '<div class="card"><h1>' + (rest.length ? 'Registro concluído com pendências' : '✓ Aula registrada no SAM') + '</h1>' +
+          '<p>' + res.enviados + ' registro(s) enviado(s) ao SAM.' + (res.interrompido ? ' O envio foi interrompido por tempo; clique em Registrar de novo para continuar.' : '') + '</p>' +
+          (rest.length ? '<p>Não foram enviados (continuam em Envios Pendentes):</p><ul class="sim">' + rest.map(function (x) { return '<li class="sim-erro"><b>✗</b> ' + esc(titulo(x.nome)) + ': ' + esc(x.texto || x.status) + '</li>'; }).join('') + '</ul>' : '') +
+          '<div class="linha-btn"><button type="button" class="primario" style="margin:0" id="rg-fim">Fechar</button></div></div>';
+        $('rg-fim').addEventListener('click', fechar);
+        return carregar();
+      }).catch(function (e) { $('rg-erro').textContent = e.message; $('rg-erro').hidden = false; b.disabled = false; b.textContent = 'Registrar'; $('rg-nao').disabled = false; });
+    });
+  }
+
+  function editarPresenca(r) {
+    var loc = localAtual(), msa = r.tipo === 'presenca_msa';
+    var T = msa ? { alunos: alunosMsaPres(loc) } : { alunos: alunosComTurma(loc) };
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar presença</h1><div class="muted">' + (msa ? 'MSA · ' : 'Método · ') + esc(r.data) + '</div>' +
+      '<div class="dica">Se tirar um aluno que já tem lição, a lição dele também será removida.</div>' +
+      presencaCampos('ep-') +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    ligarPresenca('ep-', T, r.presentes);
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var ids = (PRES['ep-'] || []).slice(), data = brParaISO(r.data);
+      var payload = { congregacao: r.congregacao, data: data, presentes: ids, id_registro: r.id };
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      salvarPresencaUI(msa ? 'apiSalvarPresencaMsa' : 'apiSalvarPresenca', payload).then(function (res) {
+        if (!res) return;
+        fechar(); toast(res.removidas ? 'Presença salva. Lição(ões) removida(s): ' + res.removidas + '.' : 'Presença salva.'); return carregar();
+      }).catch(function (e) { $('e-erro').textContent = e.message; $('e-erro').hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  function regPorId(id) { return S.registros.filter(function (r) { return r.id === id; })[0]; }
+  function fechar() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+
+  function editar(id) {
+    var r = regPorId(id); if (!r) return;
+    if (r.tipo === 'presenca' || r.tipo === 'presenca_msa') return editarPresenca(r);
+    if (r.tipo === 'msa') return editarMsa(r);
+    if (r.tipo === 'msa_ind') return editarMsaInd(r);
+    if (r.tipo === 'hino') return editarHino(r);
+    if (r.tipo === 'escala') return editarEscala(r);
+    if (r.tipo === 'prova') return editarProva(r);
+    var loc = localAtual(), a = alunoPorId(loc, r.id_membro);
+    var metodos = a ? a.metodos : [{ id: r.id_material, nome: r.metodo }];
+    $('modal').innerHTML = '<form class="card" id="form-ed" novalidate>' +
+      '<h1>Editar lição</h1><div class="muted">' + esc(titulo(r.aluno)) + '</div>' +
+      '<label for="e-metodo">Método</label><select id="e-metodo">' +
+      metodos.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === r.id_material ? ' selected' : '') + '>' + esc(titulo(m.nome)) + '</option>'; }).join('') + '</select>' +
+      camposLicao('e-', { data: brParaISO(r.data), p1: r.p1, p2: r.p2, l1: r.l1, l2: r.l2, obs: r.obs }, true) +
+      '<div id="e-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="e-cancelar">Cancelar</button><button type="submit" class="primario" style="margin:0" id="e-salvar">Salvar</button></div></form>';
+    $('modal').hidden = false;
+    $('e-cancelar').addEventListener('click', fechar);
+    $('form-ed').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var d = lerCampos('e-'); d.id_registro = id; d.id_membro = r.id_membro; d.id_material = $('e-metodo').value;
+      var b = $('e-salvar'); b.disabled = true; b.textContent = 'Salvando…';
+      chamar('apiSalvar', S.token, d).then(function () { fechar(); toast('Registro atualizado.'); return carregar(); })
+        .catch(function (e) { $('e-erro').textContent = e.message; $('e-erro').hidden = false; b.disabled = false; b.textContent = 'Salvar'; });
+    });
+  }
+
+  function resumoRegistro(r) {
+    return r.tipo === 'presenca' || r.tipo === 'presenca_msa' ? 'Presença ' + (r.tipo === 'presenca_msa' ? 'MSA' : 'Método') + ' (' + r.presentes.length + ' presente(s))'
+      : r.tipo === 'prova' ? 'Prova · ' + titulo(r.aluno) : r.tipo === 'escala' ? 'Escalas · ' + titulo(r.aluno) : r.tipo === 'hino' ? 'Hinos · ' + titulo(r.aluno)
+      : r.tipo === 'msa_ind' ? 'MSA individual · ' + titulo(r.aluno) : r.tipo === 'msa' ? 'Aula grupo MSA'
+      : 'Método · ' + titulo(r.aluno) + ' · pág. ' + r.p1 + '–' + r.p2;
+  }
+  function confirmarExcluirVarios(ids) {
+    var rs = ids.map(regPorId).filter(Boolean); if (!rs.length) return;
+    var idsReais = []; rs.forEach(function (r) { (r.ids || [r.id]).forEach(function (i) { idsReais.push(i); }); });
+    $('modal').innerHTML = '<div class="card"><h1>Excluir ' + (rs.length > 1 ? rs.length + ' registros?' : 'registro?') + '</h1>' +
+      '<ul>' + rs.map(function (r) { return '<li>' + esc(resumoRegistro(r)) + '</li>'; }).join('') + '</ul>' +
+      '<div id="x-erro" class="aviso" hidden></div>' +
+      '<div class="linha-btn"><button type="button" id="x-cancelar">Cancelar</button><button type="button" class="perigo" id="x-ok">Excluir</button></div></div>';
+    $('modal').hidden = false;
+    $('x-cancelar').addEventListener('click', fechar);
+    $('x-ok').addEventListener('click', function () {
+      var b = $('x-ok'); b.disabled = true; b.textContent = 'Excluindo…';
+      function pronto() { fechar(); toast(rs.length > 1 ? 'Registros excluídos.' : 'Registro excluído.'); return carregar(); }
+      chamar('apiExcluirVarios', S.token, idsReais).then(function (res) {
+        if (!(res && res.conflito)) return pronto();
+        return confirmarRemocao(res.conflito).then(function (sim) { if (sim) return chamar('apiExcluirVarios', S.token, idsReais, true).then(pronto); else fechar(); });
+      })
+        .catch(function (e) { $('x-erro').textContent = e.message; $('x-erro').hidden = false; b.disabled = false; b.textContent = 'Excluir'; });
+    });
+  }
+  function confirmarExcluir(id) { confirmarExcluirVarios([id]); }
+
+  $('modal').addEventListener('click', function (ev) { if (ev.target === $('modal')) fechar(); });
+
+  // retoma a sessão se a página for recarregada
+  var ue0 = lerLocal('ultimo_email'); if (ue0) $('l-email').value = ue0;
+  var tk = ler('tk');
+  if (tk) { S.token = tk; carregar().catch(function () { sair(true); }); }
+})();
+</script>
+</body>
+</html>
